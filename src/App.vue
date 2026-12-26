@@ -1,10 +1,13 @@
 <script setup>
+import { MotionConfig } from 'motion-v'
 import AppHeader from './components/AppHeader.vue'
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#151515] text-[#edf0e9]">
-    <AppHeader />
-    <RouterView />
-  </div>
+  <MotionConfig reduced-motion="user">
+    <div class="min-h-screen bg-[#151515] text-[#edf0e9]">
+      <AppHeader />
+      <RouterView />
+    </div>
+  </MotionConfig>
 </template>

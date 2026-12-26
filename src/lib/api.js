@@ -9,6 +9,8 @@ function withQuery(path, parameters) {
   return suffix ? `${path}?${suffix}` : path
 }
 
+const httpError = (message, status) => Object.assign(new Error(message), { status })
+
 async function get(path, signal, notFoundMessage = 'No data was found for that ID.') {
   let response
   try {
@@ -19,8 +21,8 @@ async function get(path, signal, notFoundMessage = 'No data was found for that I
   }
 
   if (!response.ok) {
-    if (response.status === 404) throw new Error(notFoundMessage)
-    throw new Error('Something went wrong on our side. Please try again in a moment.')
+    if (response.status === 404) throw httpError(notFoundMessage, 404)
+    throw httpError('Something went wrong on our side. Please try again in a moment.', response.status)
   }
 
   return response.json()
@@ -37,8 +39,7 @@ export const api = {
     signal,
     'No players matched that search.',
   ),
-  playerRecent: (id, signal) => get(`/matches/${id}/recent`, signal),
-  playerWinLoss: (id, signal) => get(`/matches/${id}/winLose`, signal),
+  playerOverview: (id, signal) => get(`/player/${encodeURIComponent(id)}/overview`, signal, 'We could not find this profile 😢'),
   playerComparison: (leftId, rightId, options = {}, signal) => get(
     withQuery(`/compare/players/${leftId}/${rightId}`, {
       candidateLimit: options.candidateLimit ?? 30,

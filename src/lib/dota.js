@@ -23,6 +23,16 @@ export function formatDuration(value) {
   return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}` : `${minutes}:${String(remainder).padStart(2, '0')}`
 }
 
+// "Dec 15", with the year when it is not the current one.
+export function shortDate(value) {
+  if (!value) return ''
+  const numeric = Number(value)
+  const date = new Date(Number.isFinite(numeric) && numeric < 1e12 ? numeric * 1000 : value)
+  if (Number.isNaN(date.getTime())) return ''
+  const year = date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'
+  return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year }).format(date)
+}
+
 export const number = (value) => value == null ? '—' : Intl.NumberFormat('en-US').format(value)
 export const compact = (value) => value == null ? '—' : Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
 export const displayName = (player) => player?.personaName || player?.name || 'Anonymous player'
@@ -54,3 +64,13 @@ export function repeatedItemsFromMatch(match) {
     .filter(item => item.count > 1)
     .sort((a, b) => b.count - a.count || (a.name || '').localeCompare(b.name || ''))
 }
+
+// Transparent 400x250 cutouts that sit next to every hero portrait on Valve's CDN.
+export function heroCropUrl(path) {
+  const url = imageUrl(path)
+  return url.includes('/heroes/') && !/\/heroes\/(crops|icons)\//.test(url)
+    ? url.replace('/heroes/', '/heroes/crops/')
+    : ''
+}
+
+export const itemIconUrl = key => key ? `${CDN}/apps/dota2/images/dota_react/items/${key}.png` : ''

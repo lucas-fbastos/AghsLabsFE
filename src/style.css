@@ -43,6 +43,11 @@
     --comparison-bright: #9cc8ff;
     --comparison-soft: rgba(88, 166, 255, .12);
     --comparison-border: rgba(88, 166, 255, .42);
+    --player-left: #6cb2ff;
+    --player-right: #ffb05c;
+    --win: #70e2a1;
+    --loss: #ff777d;
+    --unknown: #8d93a3;
 }
 
 html {
@@ -55,7 +60,8 @@ body {
     background: #151515;
 }
 
-button, input {
+/* Unlayered, so it beats Tailwind's text utilities; the comparison page opts out. */
+button:not(.comparison-page *), input {
     font: inherit;
 }
 
@@ -135,35 +141,8 @@ button {
     box-shadow: 0 0 0 1px rgba(217, 70, 255, .5), 0 0 18px rgba(217, 70, 255, .48), 0 0 42px rgba(217, 70, 255, .2);
 }
 
-.comparison-pair-same.match-card-hover:hover,
-.comparison-pair-same.match-card-hover:focus-within {
-    border-color: rgba(120, 190, 255, .98) !important;
-    animation: comparison-electric-hover 1.15s ease-in-out infinite;
-}
-
-.comparison-pair-same.match-card-hover:hover::before,
-.comparison-pair-same.match-card-hover:focus-within::before {
-    filter: drop-shadow(0 0 8px rgba(124, 190, 255, 1)) drop-shadow(0 0 18px rgba(45, 140, 255, .85));
-    animation-duration: 1.35s;
-}
-
 .comparison-pair-shake {
     animation: comparison-pair-shake .42s ease-in-out;
-}
-
-.comparison-require-same-hero {
-    border: 1px solid transparent;
-    border-radius: 999px;
-    padding: .18rem .4rem;
-    transition: color .2s ease, font-size .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
-}
-
-.comparison-require-same-hero-active {
-    border-color: rgba(217, 70, 255, .55);
-    background: rgba(217, 70, 255, .14);
-    box-shadow: 0 0 16px rgba(217, 70, 255, .24);
-    color: #ea73ff;
-    font-size: .8rem;
 }
 
 @keyframes comparison-pair-shake {
@@ -257,20 +236,8 @@ button {
     position: relative;
 }
 
-.comparison-pair-same {
+.comparison-pair-open::before {
     --electric-angle: 0deg;
-    border-width: 2px;
-    border-color: rgba(88, 166, 255, .92);
-    background-image: linear-gradient(135deg, rgba(21, 72, 135, .11), transparent 42%);
-    box-shadow:
-        0 0 0 1px rgba(88, 166, 255, .2),
-        0 0 24px rgba(51, 139, 255, .28),
-        0 18px 55px rgba(7, 67, 139, .2),
-        inset 0 0 22px rgba(48, 131, 232, .07);
-    animation: comparison-electric-pulse 2.4s ease-in-out infinite;
-}
-
-.comparison-pair-same::before {
     content: '';
     position: absolute;
     z-index: 3;
@@ -281,17 +248,14 @@ button {
     background: conic-gradient(
         from var(--electric-angle),
         transparent 0deg 205deg,
-        rgba(64, 145, 255, .15) 225deg,
         #58a6ff 244deg,
         #e8f5ff 252deg,
         #2d8cff 260deg,
-        rgba(64, 145, 255, .15) 278deg,
         transparent 300deg 360deg
     );
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    filter: drop-shadow(0 0 5px rgba(124, 190, 255, .95));
     animation: comparison-electric-sweep 2.8s linear infinite;
 }
 
@@ -305,43 +269,8 @@ button {
     to { --electric-angle: 360deg; }
 }
 
-@keyframes comparison-electric-pulse {
-    0%, 100% {
-        box-shadow:
-            0 0 0 1px rgba(88, 166, 255, .17),
-            0 0 18px rgba(51, 139, 255, .2),
-            0 18px 55px rgba(7, 67, 139, .18),
-            inset 0 0 18px rgba(48, 131, 232, .05);
-    }
-    50% {
-        box-shadow:
-            0 0 0 1px rgba(139, 199, 255, .34),
-            0 0 32px rgba(51, 139, 255, .4),
-            0 18px 62px rgba(7, 79, 166, .28),
-            inset 0 0 28px rgba(48, 131, 232, .1);
-    }
-}
-
-@keyframes comparison-electric-hover {
-    0%, 100% {
-        box-shadow:
-            0 0 0 1px rgba(88, 166, 255, .56),
-            0 0 32px rgba(51, 139, 255, .56),
-            0 0 62px rgba(7, 79, 166, .34),
-            inset 0 0 24px rgba(48, 131, 232, .11);
-    }
-    50% {
-        box-shadow:
-            0 0 0 2px rgba(190, 225, 255, .8),
-            0 0 46px rgba(51, 139, 255, .82),
-            0 0 82px rgba(7, 79, 166, .48),
-            inset 0 0 34px rgba(48, 131, 232, .2);
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .comparison-pair-same,
-    .comparison-pair-same::before {
+    .comparison-pair-open::before {
         animation: none;
     }
 }
@@ -476,20 +405,9 @@ button {
         transition: none;
     }
 
-    .comparison-require-same-hero {
-        transition: none;
-    }
-
     .match-card-hover:hover,
     .match-card-hover:focus-within {
         transform: none;
-    }
-
-    .comparison-pair-same.match-card-hover:hover,
-    .comparison-pair-same.match-card-hover:focus-within,
-    .comparison-pair-same.match-card-hover:hover::before,
-    .comparison-pair-same.match-card-hover:focus-within::before {
-        animation: none;
     }
 
     .comparison-pair-shake {
@@ -565,4 +483,207 @@ button {
         backdrop-filter: blur(8px) saturate(120%);
         -webkit-backdrop-filter: blur(8px) saturate(120%);
     }
+}
+
+/* ---------- Dynamic panels ---------- */
+
+.v-panel {
+    position: relative;
+    border: 2px solid rgba(255, 255, 255, .12);
+    border-radius: .3rem 1.1rem .3rem 1.1rem;
+    background: linear-gradient(160deg, #1a1826, #0f0e15 60%);
+}
+
+/* Nested panels would lose their edge against the card behind them. */
+.v-panel .v-panel {
+    background: rgba(255, 255, 255, .045);
+}
+
+.comparison-pair-same {
+    border-color: rgba(88, 166, 255, .5);
+}
+
+.reel {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, .25) transparent;
+}
+
+/* Swiping past the start of a strip must not trigger browser "back". Chrome ignores this
+   root rule if the strip sets its own overscroll-behavior, so leave that off `.reel`. */
+html:has(.reel) {
+    overscroll-behavior-x: none;
+}
+
+/* Hero frames: a coloured back plate plus the hero art. The cutout may rise above the
+   back plate, so heads break out of the panel. */
+.hero-frame {
+    --back: polygon(0 24%, 100% 12%, 100% 92%, 0 100%);
+    --art: polygon(0 0, 100% 0, 100% 92%, 0 100%);
+    --accent-color: var(--frame-accent, var(--accent));
+    position: relative;
+    height: calc(var(--frame-base, 7rem) * var(--frame-scale, 1));
+}
+
+.hero-frame-mirrored {
+    --back: polygon(0 12%, 100% 24%, 100% 100%, 0 92%);
+    --art: polygon(0 0, 100% 0, 100% 100%, 0 92%);
+}
+
+.hero-frame-back,
+.hero-frame-art {
+    position: absolute;
+    inset: 0;
+}
+
+.hero-frame-back {
+    clip-path: var(--back);
+    background:
+        linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, .55)),
+        linear-gradient(125deg, color-mix(in srgb, var(--accent-color) 75%, #000), color-mix(in srgb, var(--accent-color) 18%, #0c0a12));
+}
+
+.hero-frame-art {
+    clip-path: var(--back);
+}
+
+.hero-frame-cutout .hero-frame-art {
+    clip-path: var(--art);
+}
+
+.hero-frame-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+/* MVP podiums. Phones: first place full width, second and third below. */
+.podium {
+    --frame-base: 15rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 1.25rem .75rem;
+}
+
+.podium-1 {
+    grid-column: 1 / -1;
+}
+
+.mvp-tile-first .hero-frame {
+    filter: drop-shadow(0 0 22px color-mix(in srgb, var(--frame-accent) 45%, transparent));
+}
+
+.mvp-rank {
+    position: absolute;
+    bottom: .1rem;
+    left: .6rem;
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 2px 12px #000, 0 0 3px #000;
+}
+
+@media (min-width: 640px) {
+    .podium {
+        --frame-base: 17rem;
+        grid-template-columns: 1.7fr 1fr;
+        align-items: start;
+    }
+
+    .podium-1 {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+
+    .podium-1 .hero-frame {
+        height: 22rem;
+    }
+
+    .podium-3 {
+        width: 82%;
+    }
+}
+
+/* Player versus header */
+.versus-header {
+    gap: 4px;
+}
+
+.versus-side-left {
+    background: linear-gradient(120deg, color-mix(in srgb, var(--player-left) 38%, #0c0a12), #12111b 75%);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 94%);
+}
+
+.versus-side-right {
+    margin-left: -18px;
+    background: linear-gradient(240deg, color-mix(in srgb, var(--player-right) 34%, #0c0a12), #12111b 75%);
+    clip-path: polygon(22px 0, 100% 6%, 100% 100%, 0 100%);
+}
+
+.versus-avatar {
+    border: 3px solid #f4f1e7;
+    border-radius: .2rem;
+    transform: rotate(-3deg);
+}
+
+/* The name is a two-colour strip, purple then white, seen through the text. Sliding the
+   strip right makes the purple enter from the left. */
+.versus-name {
+    background: linear-gradient(90deg, var(--accent-bright) 50%, #f4f1e7 50%) 100% 0 / 200% 100% no-repeat;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    transition: background-position .4s ease-out;
+}
+
+.versus-side-pressed .versus-name,
+.versus-side:has(.versus-link:focus-visible) .versus-name {
+    background-position: 0 0;
+}
+
+@media (hover: hover) {
+    .versus-side:has(.versus-link:hover) .versus-name {
+        background-position: 0 0;
+    }
+}
+
+.versus-name:focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .versus-name {
+        transition: none;
+    }
+}
+
+.versus-track {
+    display: flex;
+    height: 9px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .08);
+}
+
+.versus-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Player profile: the result colour for everything inside a match, tick or badge. */
+.result-win {
+    --result: var(--win);
+}
+
+.result-loss {
+    --result: var(--loss);
+}
+
+.result-none {
+    --result: var(--unknown);
 }

@@ -1,12 +1,14 @@
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowLeft, RefreshCw, Scale, Sparkles, Swords } from '@lucide/vue'
+import { ArrowLeft, RefreshCw, Scale } from '@lucide/vue'
 import { api } from '../lib/api.js'
-import DeepComparisonDetails from '../components/DeepComparisonDetails.vue'
-import HeroUsagePanel from '../components/HeroUsagePanel.vue'
+import { overviewNotes } from '../lib/comparison.js'
 import MatchPairCard from '../components/MatchPairCard.vue'
-import PlayerMiniProfile from '../components/PlayerMiniProfile.vue'
+import ComparisonHeader from '../components/comparison/ComparisonHeader.vue'
+import HeroPoolStrip from '../components/comparison/HeroPoolStrip.vue'
+import PairDetails from '../components/comparison/PairDetails.vue'
+import PartialDataChip from '../components/comparison/PartialDataChip.vue'
 
 const route = useRoute()
 const overview = ref(null)
@@ -37,14 +39,7 @@ const noPairsMessage = computed(() => {
 const pairs = computed(() => overview.value?.pairs || [])
 const pairKey = pair => `${pair.left?.matchId}:${pair.left?.playerSlot}-${pair.right?.matchId}:${pair.right?.playerSlot}`
 
-function warningText(warning) {
-  const [code, count] = String(warning || '').split('=')
-  if (code === 'LEFT_MATCHES_EXCLUDED') return `${count} match${count === '1' ? '' : 'es'} from ${leftName.value} could not be used for pairing.`
-  if (code === 'RIGHT_MATCHES_EXCLUDED') return `${count} match${count === '1' ? '' : 'es'} from ${rightName.value} could not be used for pairing.`
-  if (code === 'NO_COMPARABLE_MATCH_PAIRS') return 'No complete match pairs were available in this recent window.'
-  if (code === 'NO_SAME_HERO_PAIR') return 'No pair used the same hero, so deep comparison is unavailable in this window.'
-  return code.replaceAll('_', ' ').toLowerCase().replace(/^./, letter => letter.toUpperCase())
-}
+const notes = computed(() => overviewNotes(overview.value?.warnings, leftName.value, rightName.value))
 
 function detailState(pair) {
   return detailStates.get(pairKey(pair)) || { loading: false, error: '', data: null }
@@ -138,7 +133,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="subtle-grid min-h-screen pt-29 pb-20">
+  <main class="comparison-page subtle-grid min-h-screen overflow-x-clip pt-29 pb-20">
     <div class="site-container max-w-7xl">
       <RouterLink :to="playersLink" class="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-[#58a6ff] hover:text-[#9cc8ff]">
         <ArrowLeft :size="15" aria-hidden="true" /> Change players
@@ -148,7 +143,6 @@ onBeforeUnmount(() => {
         <div class="text-center">
           <div class="mx-auto mb-5 size-10 animate-spin rounded-full border-2 border-[#58a6ff]/20 border-t-[#58a6ff]"></div>
           <p class="eyebrow comparison-blue">Building comparison</p>
-          <p class="mt-2 text-sm muted">Pairing the closest recent match scenarios…</p>
         </div>
       </div>
 
@@ -163,73 +157,42 @@ onBeforeUnmount(() => {
       </div>
 
       <template v-else-if="overview">
-        <header class="mb-8">
-          <p class="eyebrow comparison-blue">Player comparison</p>
-          <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
-            <h1 class="display-font text-3xl sm:text-4xl">Recent form, side by side</h1>
-            <p class="text-xs muted">{{ overview.leftCandidateCount ?? 0 }} + {{ overview.rightCandidateCount ?? 0 }} recent candidates inspected</p>
-          </div>
-        </header>
+        <ComparisonHeader :left="overview.leftPlayer" :right="overview.rightPlayer" />
+        <PartialDataChip class="mt-4" :notes="notes" label="Notes" />
 
-        <section class="mb-8 grid items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" aria-label="Selected players">
-          <PlayerMiniProfile :player="overview.leftPlayer" label="Your player" :removable="false" />
-          <span class="mx-auto grid size-11 place-items-center self-center rounded-full border border-[#58a6ff]/35 bg-[#58a6ff]/10 text-[#58a6ff]" aria-hidden="true"><Swords :size="20" /></span>
-          <PlayerMiniProfile :player="overview.rightPlayer" :label="overview.rightPlayer.pro ? 'Professional player' : 'Friend'" :removable="false" :pro="overview.rightPlayer.pro" />
-        </section>
-
-        <div v-if="overview.warnings?.length" class="mb-8 rounded-xl border border-[#e7b451]/25 bg-[#e7b451]/[.07] p-4" role="note">
-          <p class="text-xs font-bold uppercase tracking-wider text-[#e7c477]">Comparison notes</p>
-          <ul class="mt-2 grid gap-1 text-xs leading-5 text-[#d1c7ad]"><li v-for="warning in overview.warnings" :key="warning">• {{ warningText(warning) }}</li></ul>
-        </div>
-
-        <section aria-labelledby="hero-pools-title">
-          <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div><p class="eyebrow comparison-blue">30-match window</p><h2 id="hero-pools-title" class="display-font mt-1 text-3xl">Hero pools and win rates</h2></div>
-            <span class="text-xs muted">Grouped from the recent candidates used for pairing</span>
-          </div>
-          <div class="grid gap-4 lg:grid-cols-2">
-            <HeroUsagePanel :player="overview.leftPlayer" :aggregates="overview.leftHeroAggregates" />
-            <HeroUsagePanel :player="overview.rightPlayer" :aggregates="overview.rightHeroAggregates" />
+        <section class="mt-10" aria-labelledby="hero-pools-title">
+          <h2 id="hero-pools-title" class="display-font mb-4 text-2xl sm:text-3xl">Recent heroes</h2>
+          <div class="grid items-start gap-3 lg:grid-cols-2">
+            <HeroPoolStrip :name="leftName" side="left" :aggregates="overview.leftHeroAggregates" />
+            <HeroPoolStrip :name="rightName" side="right" :aggregates="overview.rightHeroAggregates" />
           </div>
         </section>
 
-        <section class="mt-12" aria-labelledby="paired-matches-title">
-          <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p class="eyebrow comparison-blue">Closest scenarios</p>
-              <h2 id="paired-matches-title" class="display-font mt-1 text-3xl">Paired recent matches</h2>
-              <p class="mt-2 max-w-2xl text-xs leading-5 muted">Only complete pairs are shown. Same-hero pairs can be opened for farm, build, skill, and teamfight details.</p>
-            </div>
-            <span class="comparison-pill"><Sparkles :size="12" aria-hidden="true" /> {{ pairs.length }} of 10 pairs</span>
-          </div>
-
+        <section class="mt-10" aria-labelledby="paired-matches-title">
+          <h2 id="paired-matches-title" class="display-font mb-4 text-2xl sm:text-3xl">Closest matches</h2>
           <div v-if="pairs.length" class="grid gap-4">
             <MatchPairCard
               v-for="pair in pairs"
               :key="pairKey(pair)"
               :pair="pair"
-              :left-name="leftName"
-              :right-name="rightName"
               :expanded="expandedKey === pairKey(pair)"
-              :data-status="detailState(pair).data ? (detailState(pair).data.completeData ? 'complete' : 'partial') : ''"
               @toggle="togglePair(pair)"
             >
               <template #details>
-                <div v-if="detailState(pair).loading" class="flex min-h-36 items-center justify-center gap-3 text-sm text-[#aebbb4]" role="status">
-                  <span class="size-5 animate-spin rounded-full border-2 border-[#58a6ff]/20 border-t-[#58a6ff]" aria-hidden="true"></span>
-                  Loading parsed match timelines…
+                <div v-if="detailState(pair).loading" class="grid min-h-36 place-items-center" role="status">
+                  <span class="size-7 animate-spin rounded-full border-2 border-[#58a6ff]/20 border-t-[#58a6ff]" aria-hidden="true"></span>
+                  <span class="sr-only">Loading match details…</span>
                 </div>
-                <div v-else-if="detailState(pair).error" class="rounded-xl border border-[#e9a293]/20 bg-[#e9a293]/[.06] p-5 text-center">
+                <div v-else-if="detailState(pair).error" class="p-5 text-center">
                   <p class="text-sm text-[#e9a293]">{{ detailState(pair).error }}</p>
-                  <button type="button" class="ghost-button mt-4 text-xs" @click="loadDetails(pair, true)"><RefreshCw :size="14" aria-hidden="true" /> Retry details</button>
+                  <button type="button" class="ghost-button mt-4 text-xs" @click="loadDetails(pair, true)"><RefreshCw :size="14" aria-hidden="true" /> Retry</button>
                 </div>
-                <DeepComparisonDetails v-else-if="detailState(pair).data" :comparison="detailState(pair).data" :left-name="leftName" :right-name="rightName" />
+                <PairDetails v-else-if="detailState(pair).data" :comparison="detailState(pair).data" :left-name="leftName" :right-name="rightName" />
               </template>
             </MatchPairCard>
           </div>
-
-          <div v-else class="panel rounded-2xl p-10 text-center">
-            <span class="mx-auto grid size-12 place-items-center rounded-xl border border-[#58a6ff]/25 bg-[#58a6ff]/10 text-[#58a6ff]"><Scale :size="23" aria-hidden="true" /></span>
+          <div v-else class="v-panel p-10 text-center">
+            <Scale :size="28" class="mx-auto text-[#58a6ff]" aria-hidden="true" />
             <h3 class="display-font mt-4 text-2xl">No complete pairs found</h3>
             <p class="mx-auto mt-2 max-w-lg text-sm leading-6 muted">{{ noPairsMessage }}</p>
           </div>

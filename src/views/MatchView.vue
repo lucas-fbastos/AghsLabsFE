@@ -1,15 +1,14 @@
 <script setup>
 import {computed, ref, watch, onBeforeUnmount} from 'vue'
 import {useRoute} from 'vue-router'
-import {ArrowLeft, RefreshCw, Trophy} from '@lucide/vue'
-import {PhCoins} from '@phosphor-icons/vue'
+import {ArrowLeft, Coins, Crosshair, HeartPulse, RefreshCw, Shield, Swords, Trophy} from '@lucide/vue'
 import {api} from '../lib/api.js'
-import {repeatedItemsFromMatch, coreMvpScore, supportMvpScore, compact} from '../lib/dota.js'
+import {repeatedItemsFromMatch, compact, displayName} from '../lib/dota.js'
 import ScoreHero from '../components/ScoreHero.vue'
 import TeamTable from '../components/TeamTable.vue'
 import HotItems from '../components/HotItems.vue'
-import MvpCard from '../components/MvpCard.vue'
-import SupportMvpCard from '../components/SupportMvpCard.vue'
+import MvpPodium from '../components/mvp/MvpPodium.vue'
+import StatIcon from '../components/ui/StatIcon.vue'
 
 const route = useRoute()
 const match = ref(null)
@@ -48,24 +47,28 @@ const scoreboards = computed(() => {
 })
 const allPlayers = computed(() => [...radiant.value, ...dire.value])
 const hotItems = computed(() => match.value ? repeatedItemsFromMatch(match.value) : [])
-const coreMvps = computed(() => [...allPlayers.value].sort((a, b) => coreMvpScore(b) - coreMvpScore(a)).slice(0, 3))
-const supportMvps = computed(() => [...allPlayers.value].sort((a, b) => supportMvpScore(b) - supportMvpScore(a)).slice(0, 3))
-const topDamage = computed(() => [...allPlayers.value].sort((a, b) => (b.heroDamage || 0) - (a.heroDamage || 0))[0])
-const topKills = computed(() => [...allPlayers.value].sort((a, b) => (b.kills || 0) - (a.kills || 0))[0])
-const topHealer = computed(() => [...allPlayers.value].sort((a, b) => (b.heroHeal || 0) - (a.heroHeal || 0))[0])
 const damageTakenTotal = player => {
   const values = Object.values(player?.damageTaken || {}).map(Number).filter(Number.isFinite)
   return values.length ? values.reduce((total, value) => total + value, 0) : null
 }
-const topTanker = computed(() => [...allPlayers.value]
-  .filter(player => damageTakenTotal(player) !== null)
-  .sort((a, b) => damageTakenTotal(b) - damageTakenTotal(a))[0])
-const netWorthEstimate = player => (player?.gold || 0) + (player?.goldSpent || 0)
-const topNetWorth = computed(() => [...allPlayers.value].sort((a, b) => netWorthEstimate(b) - netWorthEstimate(a))[0])
+const netWorthEstimate = player => player.netWorth ?? (player.gold || 0) + (player.goldSpent || 0)
+
+const HIGHLIGHTS = [
+  {title: 'Most kills', icon: Swords, value: player => player.kills, format: String},
+  {title: 'Most damage', icon: Crosshair, value: player => player.heroDamage},
+  {title: 'Top healer', icon: HeartPulse, value: player => player.heroHeal},
+  {title: 'Top tank', icon: Shield, value: damageTakenTotal},
+  {title: 'Richest', icon: Coins, value: netWorthEstimate},
+]
+// A highlight nobody has data for (common in unparsed matches) is left out.
+const highlights = computed(() => HIGHLIGHTS.flatMap(({title, icon, value, format = compact}) => {
+  const best = allPlayers.value.filter(player => value(player)).sort((a, b) => value(b) - value(a))[0]
+  return best ? [{icon, value: format(value(best)), label: `${title}: ${displayName(best)}`}] : []
+}))
 </script>
 
 <template>
-  <main class="subtle-grid min-h-screen pt-29 pb-20">
+  <main class="subtle-grid min-h-screen overflow-x-clip pt-29 pb-20">
     <div class="site-container">
       <RouterLink to="/"
                   class="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-[#d946ff] hover:text-[#d946ff]">
@@ -103,50 +106,12 @@ const topNetWorth = computed(() => [...allPlayers.value].sort((a, b) => netWorth
               {{ match.radiantWin ? 'Radiant' : 'Dire' }}</p></div>
         </section>
         <ScoreHero :match="match"/>
-        <section class="mt-8 grid gap-8 lg:grid-cols-2">
-          <div>
-            <p class="eyebrow">Standout performances</p>
-            <h2 class="display-font mt-1 text-3xl">Core MVPs</h2>
-            <p class="mt-2 mb-5 text-xs muted">Ranked by kills, damage, and net worth, with assists and deaths factored in.</p>
-            <div class="grid gap-3">
-              <MvpCard v-for="(player, index) in coreMvps" :key="`${player.playerSlot}-${player.hero?.id}-${index}`"
-                       :player="player" :rank="index + 1"/>
-            </div>
-          </div>
-          <div>
-            <p class="eyebrow">Team support</p>
-            <h2 class="display-font mt-1 text-3xl">Support MVPs</h2>
-            <p class="mt-2 mb-5 text-xs muted">Ranked by healing, stun duration, observer wards, and sentries placed.</p>
-            <div class="grid gap-3">
-              <SupportMvpCard v-for="(player, index) in supportMvps" :key="`${player.playerSlot}-${player.hero?.id}-${index}`"
-                              :player="player" :rank="index + 1"/>
-            </div>
-          </div>
-        </section>
-        <section class="panel mt-5 self-start rounded-2xl p-6"><p class="eyebrow">Match insight</p>
-          <h3 class="display-font mt-2 text-2xl">At a glance</h3>
-          <div class="mt-6 space-y-4 text-sm">
-            <div class="flex justify-between gap-4 border-b border-white/10 pb-4"><span
-                class="muted">Top eliminations</span><span class="text-right">{{
-                topKills?.personaName || topKills?.name || topKills?.hero?.localizedName || '—'
-              }} <b class="gold">· {{ topKills?.kills ?? '—' }}</b></span></div>
-            <div class="flex justify-between gap-4 border-b border-white/10 pb-4"><span
-                class="muted">Top damage</span><span class="text-right">{{
-                topDamage?.personaName || topDamage?.name || topDamage?.hero?.localizedName || '—'
-              }} <b class="gold">· {{ compact(topDamage?.heroDamage) }}</b></span></div>
-            <div class="flex justify-between gap-4 border-b border-white/10 pb-4"><span
-                class="muted">Top healer</span><span class="text-right">{{
-                topHealer?.personaName || topHealer?.name || topHealer?.hero?.localizedName || '—'
-              }} <b class="gold">· {{ compact(topHealer?.heroHeal) }}</b></span></div>
-            <div class="flex justify-between gap-4 border-b border-white/10 pb-4"><span
-                class="muted">Top tanker</span><span class="text-right">{{
-                topTanker?.personaName || topTanker?.name || topTanker?.hero?.localizedName || '—'
-              }} <b class="gold">· {{ topTanker ? compact(damageTakenTotal(topTanker)) : '—' }}</b></span></div>
-            <div class="flex justify-between gap-4"><span class="muted" title="Estimated from current gold plus gold spent">Top net worth*</span><span class="text-right">{{
-                topNetWorth?.personaName || topNetWorth?.name || topNetWorth?.hero?.localizedName || '—'
-              }} <b class="inline-flex items-center gap-1 text-[#f5c84c]">· {{ compact(netWorthEstimate(topNetWorth)) }}<PhCoins :size="16"/></b></span></div>
-          </div>
-          <p class="mt-4 text-xs muted">* Estimated from current gold and total gold spent.</p>
+        <div class="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-10">
+          <MvpPodium :players="allPlayers" kind="core"/>
+          <MvpPodium :players="allPlayers" kind="support"/>
+        </div>
+        <section v-if="highlights.length" class="panel mt-10 grid grid-cols-1 gap-4 rounded-2xl p-5 min-[420px]:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none" style="--stat-accent: #ea73ff" aria-label="Match highlights">
+          <StatIcon v-for="highlight in highlights" :key="highlight.label" v-bind="highlight"/>
         </section>
         <div class="mt-12 mb-5 flex flex-wrap items-end justify-between gap-3">
           <div><p class="eyebrow">The breakdown</p>
