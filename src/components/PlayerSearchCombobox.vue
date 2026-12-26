@@ -35,7 +35,13 @@ const normalizedResults = computed(() => results.value.filter(player => {
   return id != null && String(id) !== String(props.excludedId ?? '')
 }))
 const activeId = computed(() => activeIndex.value >= 0 ? `${inputId}-option-${activeIndex.value}` : undefined)
+const isExcludedId = computed(() => {
+  const typed = query.value.trim()
+  const excluded = String(props.excludedId ?? '')
+  return /^\d+$/.test(typed) && /^\d+$/.test(excluded) && BigInt(typed) === BigInt(excluded)
+})
 const status = computed(() => {
+  if (isExcludedId.value) return 'This player is already selected. Choose a different account.'
   if (loading.value) return 'Searching players…'
   if (error.value) return error.value
   if (query.value.trim().length < 2) return props.hint || 'Type at least two characters.'
@@ -81,7 +87,7 @@ watch(query, value => {
   error.value = ''
   activeIndex.value = -1
   const trimmed = value.trim()
-  if (trimmed.length < 2) {
+  if (trimmed.length < 2 || isExcludedId.value) {
     results.value = []
     loading.value = false
     open.value = false
@@ -146,14 +152,14 @@ onBeforeUnmount(() => {
         :aria-controls="listboxId"
         :aria-activedescendant="activeId"
         :aria-describedby="`${inputId}-status`"
-        @focus="open = query.trim().length >= 2"
+        @focus="open = query.trim().length >= 2 && !isExcludedId"
         @blur="onBlur"
         @keydown="onKeydown"
       />
       <span v-if="loading" class="size-4 shrink-0 animate-spin rounded-full border-2 border-white/15 border-t-[#58a6ff]" aria-hidden="true"></span>
     </div>
 
-    <p :id="`${inputId}-status`" class="mt-2 min-h-5 text-xs" :class="error ? 'text-[#e9a293]' : 'muted'" aria-live="polite">
+    <p :id="`${inputId}-status`" class="mt-2 min-h-5 text-xs" :class="error || isExcludedId ? 'text-[#e9a293]' : 'muted'" aria-live="polite">
       {{ status }}
     </p>
 

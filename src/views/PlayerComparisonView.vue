@@ -22,6 +22,18 @@ const leftId = computed(() => String(route.params.leftId || ''))
 const rightId = computed(() => String(route.params.rightId || ''))
 const leftName = computed(() => overview.value?.leftPlayer?.personaName || 'Player one')
 const rightName = computed(() => overview.value?.rightPlayer?.personaName || 'Player two')
+const playersLink = computed(() => overview.value && !overview.value.rightPlayer?.pro
+  ? '/players?opponent=friend'
+  : '/players')
+const noPairsMessage = computed(() => {
+  const names = [
+    !overview.value?.leftCandidateCount && leftName.value,
+    !overview.value?.rightCandidateCount && rightName.value,
+  ].filter(Boolean)
+  return names.length
+    ? `No usable recent matches were found for ${names.join(' or ')}. Their match data may be private, or they may not have played recently.`
+    : 'The players have recent activity, but the current candidate window did not produce a complete comparison pair.'
+})
 const pairs = computed(() => overview.value?.pairs || [])
 const pairKey = pair => `${pair.left?.matchId}:${pair.left?.playerSlot}-${pair.right?.matchId}:${pair.right?.playerSlot}`
 
@@ -128,7 +140,7 @@ onBeforeUnmount(() => {
 <template>
   <main class="subtle-grid min-h-screen pt-29 pb-20">
     <div class="site-container max-w-7xl">
-      <RouterLink to="/players" class="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-[#58a6ff] hover:text-[#9cc8ff]">
+      <RouterLink :to="playersLink" class="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-[#58a6ff] hover:text-[#9cc8ff]">
         <ArrowLeft :size="15" aria-hidden="true" /> Change players
       </RouterLink>
 
@@ -162,7 +174,7 @@ onBeforeUnmount(() => {
         <section class="mb-8 grid items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" aria-label="Selected players">
           <PlayerMiniProfile :player="overview.leftPlayer" label="Your player" :removable="false" />
           <span class="mx-auto grid size-11 place-items-center self-center rounded-full border border-[#58a6ff]/35 bg-[#58a6ff]/10 text-[#58a6ff]" aria-hidden="true"><Swords :size="20" /></span>
-          <PlayerMiniProfile :player="overview.rightPlayer" label="Professional player" :removable="false" pro />
+          <PlayerMiniProfile :player="overview.rightPlayer" :label="overview.rightPlayer.pro ? 'Professional player' : 'Friend'" :removable="false" :pro="overview.rightPlayer.pro" />
         </section>
 
         <div v-if="overview.warnings?.length" class="mb-8 rounded-xl border border-[#e7b451]/25 bg-[#e7b451]/[.07] p-4" role="note">
@@ -219,7 +231,7 @@ onBeforeUnmount(() => {
           <div v-else class="panel rounded-2xl p-10 text-center">
             <span class="mx-auto grid size-12 place-items-center rounded-xl border border-[#58a6ff]/25 bg-[#58a6ff]/10 text-[#58a6ff]"><Scale :size="23" aria-hidden="true" /></span>
             <h3 class="display-font mt-4 text-2xl">No complete pairs found</h3>
-            <p class="mx-auto mt-2 max-w-lg text-sm leading-6 muted">The players have recent activity, but the current candidate window did not produce a complete comparison pair.</p>
+            <p class="mx-auto mt-2 max-w-lg text-sm leading-6 muted">{{ noPairsMessage }}</p>
           </div>
         </section>
       </template>

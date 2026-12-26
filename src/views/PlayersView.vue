@@ -1,13 +1,35 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ArrowRight, Scale, Sparkles } from '@lucide/vue'
 import { api } from '../lib/api.js'
+import ModeSwitch from '../components/ModeSwitch.vue'
 import PlayerMiniProfile from '../components/PlayerMiniProfile.vue'
 import PlayerSearchCombobox from '../components/PlayerSearchCombobox.vue'
 import SectionHeader from '../components/SectionHeader.vue'
 
 const STORAGE_KEY = 'aghs-labs:last-comparison-player'
+const OPPONENTS = {
+  pro: {
+    kind: 'pro',
+    title: 'Choose a pro player',
+    description: 'The pro directory keeps this side focused on high-level play.',
+    searchLabel: 'Find a professional',
+    placeholder: 'Search professional players',
+    hint: 'Search the Aghs Labs pro-player directory.',
+    selectedLabel: 'Professional player',
+  },
+  friend: {
+    kind: 'any',
+    title: 'Choose a friend',
+    description: 'Any public Dota account can be selected.',
+    searchLabel: 'Find a friend',
+    placeholder: 'Search by player name or account ID',
+    hint: 'Search OpenDota accounts by name or account ID.',
+    selectedLabel: 'Friend',
+  },
+}
+const route = useRoute()
 const router = useRouter()
 const leftPlayer = ref(null)
 const rightPlayer = ref(null)
@@ -20,6 +42,12 @@ const rightError = ref('')
 const selectionError = ref('')
 let leftController
 let rightController
+
+const againstFriend = computed({
+  get: () => route.query.opponent === 'friend',
+  set: value => router.replace({ query: { ...route.query, opponent: value ? 'friend' : undefined } }),
+})
+const opponent = computed(() => againstFriend.value ? OPPONENTS.friend : OPPONENTS.pro)
 
 const accountId = player => player?.accountId ?? player?.account_id ?? player?.id
 const canCompare = computed(() => {
@@ -125,6 +153,8 @@ function compare() {
   router.push(`/players/compare/${accountId(leftPlayer.value)}/${accountId(rightPlayer.value)}`)
 }
 
+watch(againstFriend, clearRight)
+
 onMounted(() => {
   const saved = rememberedPlayer()
   if (saved) resolvePlayer('left', saved)
@@ -141,8 +171,8 @@ onBeforeUnmount(() => {
     <div class="site-container max-w-5xl">
       <SectionHeader
         kicker="Learn from the best"
-        title="Compare your play with a pro"
-        description="Choose your account, pick a professional player, then compare recent hero choices and the closest match scenarios side by side."
+        title="Compare your play with a pro or a friend"
+        description="Choose your account, pick a professional player or a friend, then compare recent hero choices and the closest match scenarios side by side."
       />
 
       <section class="comparison-selection rounded-3xl border border-white/10 bg-black/25 p-5 sm:p-8" aria-labelledby="comparison-setup-title">
@@ -187,26 +217,34 @@ onBeforeUnmount(() => {
             <div class="mb-3 flex items-center gap-3">
               <span class="comparison-step" aria-hidden="true">2</span>
               <div>
-                <h3 class="text-sm font-bold text-[#eff2ec]">Choose a pro player</h3>
-                <p class="mt-0.5 text-xs muted">The pro directory keeps this side focused on high-level play.</p>
+                <h3 class="text-sm font-bold text-[#eff2ec]">{{ opponent.title }}</h3>
+                <p class="mt-0.5 text-xs muted">{{ opponent.description }}</p>
               </div>
             </div>
+            <ModeSwitch
+              v-model="againstFriend"
+              class="mb-5"
+              label="Compare with a friend instead of a pro player"
+              off-label="Pro players"
+              on-label="Friends"
+            />
             <PlayerMiniProfile
               v-if="rightPlayer"
               :player="rightPlayer"
-              label="Professional player"
+              :label="opponent.selectedLabel"
               :loading="rightLoading"
               :error="rightError"
-              pro
+              :pro="!againstFriend || Boolean(rightPlayer.pro)"
               @remove="clearRight"
               @retry="resolvePlayer('right', rightSeed)"
             />
             <PlayerSearchCombobox
               v-else
-              kind="pro"
-              label="Find a professional"
-              placeholder="Search professional players"
-              hint="Search the Aghs Labs pro-player directory."
+              :key="opponent.kind"
+              :kind="opponent.kind"
+              :label="opponent.searchLabel"
+              :placeholder="opponent.placeholder"
+              :hint="opponent.hint"
               :excluded-id="accountId(leftPlayer)"
               @select="resolvePlayer('right', $event)"
             />
@@ -215,7 +253,7 @@ onBeforeUnmount(() => {
             <div class="mb-3 flex items-center gap-3">
               <span class="comparison-step">2</span>
               <div>
-                <h3 class="text-sm font-bold text-[#eff2ec]">Choose a pro player</h3>
+                <h3 class="text-sm font-bold text-[#eff2ec]">{{ opponent.title }}</h3>
                 <p class="mt-0.5 text-xs muted">Select your player first to unlock this step.</p>
               </div>
             </div>

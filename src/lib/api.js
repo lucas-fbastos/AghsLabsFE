@@ -15,12 +15,12 @@ async function get(path, signal, notFoundMessage = 'No data was found for that I
     response = await fetch(`${API_BASE}${path}`, { signal, headers: { Accept: 'application/json' } })
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new Error('Could not reach Aghs Labs API. Start the backend and try again.')
+    throw new Error('We could not reach Aghs Labs right now. Please try again in a moment.')
   }
 
   if (!response.ok) {
     if (response.status === 404) throw new Error(notFoundMessage)
-    throw new Error(`The API returned an error (${response.status}). Please try again.`)
+    throw new Error('Something went wrong on our side. Please try again in a moment.')
   }
 
   return response.json()
@@ -30,8 +30,8 @@ export const api = {
   match: (id, signal) => get(`/matches/details/${id}`, signal),
   liveMatches: (limit = 10, signal) => get(`/matches/live?limit=${limit}`, signal),
   featuredProPlayers: (signal) => get('/players/featured', signal, 'No featured pro players are available.'),
-  heroes: (signal) => get('/heroes', signal, 'No heroes are available yet. Seed the API database and try again.'),
-  player: (id, signal) => get(`/player/${id}`, signal),
+  heroes: (signal) => get('/heroes', signal, 'No heroes are available yet. Please try again later.'),
+  player: (id, signal) => get(`/player/${id}`, signal, 'We could not find this profile 😢'),
   playerSearch: (query, kind = 'any', signal) => get(
     withQuery('/players/search', { q: query, kind }),
     signal,
@@ -45,7 +45,7 @@ export const api = {
       pairLimit: options.pairLimit ?? 10,
     }),
     signal,
-    'No comparable recent matches were found for these players.',
+    'We could not find one of these profiles 😢',
   ),
   matchComparison: (pair, signal) => get(withQuery('/compare/matches', {
     leftPlayerId: pair.leftPlayerId,

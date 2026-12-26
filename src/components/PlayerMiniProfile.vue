@@ -58,9 +58,7 @@ const teamName = player => player?.teamName || player?.team?.name || player?.tea
         <p class="mt-1 truncate text-xs muted">
           Account {{ accountId(player) }}<template v-if="teamName(player)"> · {{ teamName(player) }}</template>
         </p>
-        <p v-if="player.rankTier != null || player.leaderboardRank != null" class="mt-1 text-[.68rem] text-[#9cc8ff]">
-          <template v-if="player.rankTier != null">Rank tier {{ player.rankTier }}</template><template v-if="player.rankTier != null && player.leaderboardRank != null"> · </template><template v-if="player.leaderboardRank != null">Leaderboard #{{ player.leaderboardRank }}</template>
-        </p>
+        <p v-if="player.leaderboardRank != null" class="mt-1 text-[.68rem] text-[#9cc8ff]">Leaderboard #{{ player.leaderboardRank }}</p>
         <a
           v-if="profileUrl(player).startsWith('https://')"
           :href="profileUrl(player)"

@@ -23,7 +23,8 @@ const router = createRouter({
     { path: '/tournaments', component: TournamentsView, meta: { title: 'Tournaments' } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  // Changing only the query, such as the comparison mode, keeps the scroll position.
+  scrollBehavior: (to, from) => to.path === from.path ? false : { top: 0 },
 })
 
 router.afterEach((to) => {
