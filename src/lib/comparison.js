@@ -93,6 +93,17 @@ export function missingDataNotes(warnings = [], leftName, rightName) {
   return [...notes, ...warnings.filter(code => !handled.has(code)).map(sentence)]
 }
 
+/** Matches that a full parse could complete; one entry when both players were in the same match. */
+export function unparsedMatches(comparison, leftName, rightName) {
+  const matches = new Map()
+  for (const [side, name] of [['left', leftName], ['right', rightName]]) {
+    const matchId = comparison[side]?.matchId
+    if (!matchId || !comparison.availabilityWarnings?.includes(`${side.toUpperCase()}_MATCH_NOT_PARSED`)) continue
+    matches.set(matchId, matches.has(matchId) ? `${matches.get(matchId)} & ${name}` : name)
+  }
+  return [...matches].map(([matchId, name]) => ({ matchId, name }))
+}
+
 export function overviewNotes(warnings = [], leftName, rightName) {
   return warnings.map((warning) => {
     const [code, count] = String(warning).split('=')

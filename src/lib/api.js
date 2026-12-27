@@ -11,25 +11,37 @@ function withQuery(path, parameters) {
 
 const httpError = (message, status) => Object.assign(new Error(message), { status })
 
-async function get(path, signal, notFoundMessage = 'No data was found for that ID.') {
+async function request(path, { method = 'GET', signal, messages = {} } = {}) {
   let response
   try {
-    response = await fetch(`${API_BASE}${path}`, { signal, headers: { Accept: 'application/json' } })
+    response = await fetch(`${API_BASE}${path}`, { method, signal, headers: { Accept: 'application/json' } })
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new Error('We could not reach Aghs Labs right now. Please try again in a moment.')
   }
 
   if (!response.ok) {
-    if (response.status === 404) throw httpError(notFoundMessage, 404)
-    throw httpError('Something went wrong on our side. Please try again in a moment.', response.status)
+    const message = messages[response.status] || 'Something went wrong on our side. Please try again in a moment.'
+    throw httpError(message, response.status)
   }
 
+  return response
+}
+
+async function get(path, signal, notFoundMessage = 'No data was found for that ID.') {
+  const response = await request(path, { signal, messages: { 404: notFoundMessage } })
   return response.json()
 }
 
 export const api = {
   match: (id, signal) => get(`/matches/details/${id}`, signal),
+  /** Accepted without a body; follow the job with `matchParseStatus`. */
+  requestMatchParse: (id, signal) => request(`/matches/${id}/request`, {
+    method: 'POST',
+    signal,
+    messages: { 400: 'This match can’t be fully parsed.' },
+  }),
+  matchParseStatus: (id, signal) => get(`/matches/${id}/request`, signal, 'This request was lost. Please ask for the match again.'),
   liveMatches: (limit = 10, signal) => get(`/matches/live?limit=${limit}`, signal),
   featuredProPlayers: (signal) => get('/players/featured', signal, 'No featured pro players are available.'),
   heroes: (signal) => get('/heroes', signal, 'No heroes are available yet. Please try again later.'),

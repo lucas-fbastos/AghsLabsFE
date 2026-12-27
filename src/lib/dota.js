@@ -35,35 +35,10 @@ export function shortDate(value) {
 
 export const number = (value) => value == null ? '—' : Intl.NumberFormat('en-US').format(value)
 export const compact = (value) => value == null ? '—' : Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
-export const displayName = (player) => player?.personaName || player?.name || 'Anonymous player'
+// Some names hold only invisible or combining characters, which would show as a blank.
+const visible = (name) => /[\p{L}\p{N}\p{P}\p{S}]/u.test(name || '') ? name : ''
+export const displayName = (player) => visible(player?.personaName) || visible(player?.name) || 'Anonymous player'
 export const modeName = (mode) => (mode || 'Unknown').replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
-
-export function coreMvpScore(player) {
-  const netWorth = player.netWorth ?? (player.gold || 0) + (player.goldSpent || 0)
-  return (player.kills || 0) * 3 + (player.assists || 0) * 0.5 + (player.heroDamage || 0) / 7000 + netWorth / 10000 - (player.deaths || 0) * 1.2
-}
-
-export function supportMvpScore(player) {
-  return (player.heroHeal ?? player.heroHealing ?? 0) / 3000
-    + (player.stuns || 0) / 2
-    + (player.obsPlaced || 0) * 2
-    + (player.senPlaced || 0) * 2
-}
-
-export function repeatedItemsFromMatch(match) {
-  const items = new Map()
-  for (const player of [...(match.radiantTeam || []), ...(match.direTeam || [])]) {
-    for (const item of player.items || []) {
-      if (!item?.itemId) continue
-      const existing = items.get(item.itemId)
-      if (existing) existing.count += 1
-      else items.set(item.itemId, { ...item, count: 1 })
-    }
-  }
-  return [...items.values()]
-    .filter(item => item.count > 1)
-    .sort((a, b) => b.count - a.count || (a.name || '').localeCompare(b.name || ''))
-}
 
 // Transparent 400x250 cutouts that sit next to every hero portrait on Valve's CDN.
 export function heroCropUrl(path) {

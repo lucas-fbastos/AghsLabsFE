@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue'
-import { availableSections, missingDataNotes } from '../../lib/comparison.js'
+import { availableSections, missingDataNotes, unparsedMatches } from '../../lib/comparison.js'
 import PartialDataChip from './PartialDataChip.vue'
+import FullMatchButton from './FullMatchButton.vue'
 import DetailPanels from './DetailPanels.vue'
 import StatsSection from './sections/StatsSection.vue'
 import FarmSection from './sections/FarmSection.vue'
@@ -13,7 +14,9 @@ const props = defineProps({
   comparison: { type: Object, required: true },
   leftName: { type: String, required: true },
   rightName: { type: String, required: true },
+  parseJobs: { type: Map, required: true },
 })
+defineEmits(['request-parse'])
 
 const COMPONENTS = { stats: StatsSection, farm: FarmSection, items: ItemsSection, skills: SkillsSection, fights: FightsSection }
 const sections = computed(() => availableSections(props.comparison).map(section => ({
@@ -24,6 +27,7 @@ const sections = computed(() => availableSections(props.comparison).map(section 
 const notes = computed(() => props.comparison.completeData
   ? []
   : missingDataNotes(props.comparison.availabilityWarnings, props.leftName, props.rightName))
+const unparsed = computed(() => unparsedMatches(props.comparison, props.leftName, props.rightName))
 </script>
 
 <template>
@@ -33,6 +37,15 @@ const notes = computed(() => props.comparison.completeData
       <span class="truncate text-[var(--player-right)]">{{ rightName }}</span>
     </div>
     <DetailPanels :sections="sections" />
-    <PartialDataChip class="mt-4" :notes="notes" />
+    <div v-if="notes.length" class="mt-4 flex flex-wrap items-start gap-3">
+      <PartialDataChip :notes="notes" />
+      <FullMatchButton
+        v-for="match in unparsed"
+        :key="match.matchId"
+        :name="match.name"
+        :job="parseJobs.get(match.matchId)"
+        @request="$emit('request-parse', match.matchId)"
+      />
+    </div>
   </div>
 </template>

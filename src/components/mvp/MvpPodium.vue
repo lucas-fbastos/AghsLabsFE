@@ -1,11 +1,12 @@
 <script setup>
 import { computed } from 'vue'
 import { motion } from 'motion-v'
-import { mvpKind, rankMvps } from '../../lib/mvp.js'
+import { mvpKind } from '../../lib/mvp.js'
 import { PANEL_REVEAL, SETTLED, revealTransition } from '../../lib/motion.js'
 import MvpTile from './MvpTile.vue'
 
 const props = defineProps({
+  /** The top three, best first. */
   players: { type: Array, required: true },
   kind: { type: String, required: true, validator: value => ['core', 'support'].includes(value) },
 })
@@ -13,7 +14,6 @@ const props = defineProps({
 // Third place appears first so the reveal builds up to the winner.
 const DELAY = { 1: 0.4, 2: 0.2, 3: 0 }
 const config = computed(() => mvpKind(props.kind))
-const ranked = computed(() => rankMvps(props.players, props.kind))
 </script>
 
 <template>
@@ -23,7 +23,7 @@ const ranked = computed(() => rankMvps(props.players, props.kind))
     </h2>
     <ol class="podium">
       <motion.li
-        v-for="(player, index) in ranked"
+        v-for="(player, index) in players"
         :key="`${player.playerSlot}-${index}`"
         class="min-w-0"
         :class="`podium-${index + 1}`"

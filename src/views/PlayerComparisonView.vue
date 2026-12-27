@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { ArrowLeft, RefreshCw, Scale } from '@lucide/vue'
 import { api } from '../lib/api.js'
 import { overviewNotes } from '../lib/comparison.js'
+import { useMatchParse } from '../composables/useMatchParse.js'
 import MatchPairCard from '../components/MatchPairCard.vue'
 import ComparisonHeader from '../components/comparison/ComparisonHeader.vue'
 import HeroPoolStrip from '../components/comparison/HeroPoolStrip.vue'
@@ -16,6 +17,7 @@ const loading = ref(true)
 const error = ref('')
 const expandedKey = ref('')
 const detailStates = reactive(new Map())
+const { jobs: parseJobs, start: requestParse, reset: resetParses } = useMatchParse(refreshMatch)
 let overviewController
 let detailController
 let activeDetailKey = ''
@@ -48,6 +50,7 @@ function detailState(pair) {
 async function loadOverview() {
   overviewController?.abort()
   detailController?.abort()
+  resetParses()
   const requestController = new AbortController()
   overviewController = requestController
   overview.value = null
@@ -82,7 +85,7 @@ async function loadOverview() {
 async function loadDetails(pair, force = false) {
   const key = pairKey(pair)
   const existing = detailStates.get(key)
-  if (!force && (existing?.data || existing?.loading)) return
+  if (!force && !existing?.stale && (existing?.data || existing?.loading)) return
 
   detailController?.abort()
   if (activeDetailKey && detailStates.has(activeDetailKey)) {
@@ -91,7 +94,7 @@ async function loadDetails(pair, force = false) {
   const requestController = new AbortController()
   detailController = requestController
   activeDetailKey = key
-  const state = existing || reactive({ loading: false, error: '', data: null })
+  const state = existing || reactive({ loading: false, error: '', data: null, stale: false })
   state.loading = true
   state.error = ''
   if (force) state.data = null
@@ -106,11 +109,27 @@ async function loadDetails(pair, force = false) {
       rightMatchId: pair.right.matchId,
       rightSlot: pair.right.playerSlot,
     }, requestController.signal)
+    state.stale = false
   } catch (err) {
     if (err.name !== 'AbortError') state.error = err.message
   } finally {
     if (!requestController.signal.aborted) state.loading = false
   }
+}
+
+/** Reloads the open pair in place; closed pairs load again when they are opened. */
+async function refreshMatch(matchId) {
+  let openPair
+  for (const pair of pairs.value) {
+    if (pair.left?.matchId !== matchId && pair.right?.matchId !== matchId) continue
+    const key = pairKey(pair)
+    if (!detailStates.has(key)) continue
+    if (key === expandedKey.value) openPair = pair
+    else detailStates.delete(key)
+  }
+  if (!openPair) return
+  detailStates.get(pairKey(openPair)).stale = true
+  await loadDetails(openPair)
 }
 
 function togglePair(pair) {
@@ -179,7 +198,7 @@ onBeforeUnmount(() => {
               @toggle="togglePair(pair)"
             >
               <template #details>
-                <div v-if="detailState(pair).loading" class="grid min-h-36 place-items-center" role="status">
+                <div v-if="detailState(pair).loading && !detailState(pair).data" class="grid min-h-36 place-items-center" role="status">
                   <span class="size-7 animate-spin rounded-full border-2 border-[#58a6ff]/20 border-t-[#58a6ff]" aria-hidden="true"></span>
                   <span class="sr-only">Loading match details…</span>
                 </div>
@@ -187,7 +206,7 @@ onBeforeUnmount(() => {
                   <p class="text-sm text-[#e9a293]">{{ detailState(pair).error }}</p>
                   <button type="button" class="ghost-button mt-4 text-xs" @click="loadDetails(pair, true)"><RefreshCw :size="14" aria-hidden="true" /> Retry</button>
                 </div>
-                <PairDetails v-else-if="detailState(pair).data" :comparison="detailState(pair).data" :left-name="leftName" :right-name="rightName" />
+                <PairDetails v-else-if="detailState(pair).data" :comparison="detailState(pair).data" :left-name="leftName" :right-name="rightName" :parse-jobs="parseJobs" @request-parse="requestParse" />
               </template>
             </MatchPairCard>
           </div>

@@ -91,28 +91,6 @@ button {
     letter-spacing: .12em;
 }
 
-.score-hero-meta {
-    font-size: clamp(.78rem, 1.2vw, .9rem);
-}
-
-.score-value {
-    font-size: clamp(2.8rem, 7vw, 5.8rem);
-}
-
-.score-outcome {
-    font-size: clamp(.82rem, 1.3vw, 1rem);
-    letter-spacing: .12em;
-    font-weight: 700;
-}
-
-.score-versus {
-    font-size: clamp(1.2rem, 2vw, 1.55rem);
-}
-
-.score-hero-details {
-    font-size: clamp(.82rem, 1.2vw, .95rem);
-}
-
 .glass {
     background: rgba(10, 8, 14, .72);
     border: 1px solid rgba(217, 70, 255, .28);
@@ -149,24 +127,6 @@ button {
     0%, 100% { transform: translateX(0); }
     18%, 58% { transform: translateX(-7px); }
     38%, 78% { transform: translateX(7px); }
-}
-
-.item-count-pill {
-    position: absolute;
-    z-index: 1;
-    top: .75rem;
-    right: .75rem;
-    display: inline-flex;
-    min-width: 2rem;
-    height: 1.55rem;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid;
-    border-radius: 999px;
-    padding: 0 .35rem;
-    font-weight: 800;
-    line-height: 1;
-    white-space: nowrap;
 }
 
 .muted {
@@ -438,38 +398,6 @@ button {
 
 .loss-text {
     color: #ff777d;
-}
-
-.radiant-bg {
-    background: #70e2a1;
-    border-color: rgba(112, 226, 161, .45);
-}
-
-.dire-bg {
-    background: #ff777d;
-    border-color: rgba(255, 119, 125, .45);
-}
-
-.winner-banner {
-    border: 1px solid;
-    backdrop-filter: blur(16px) saturate(125%);
-    -webkit-backdrop-filter: blur(16px) saturate(125%);
-}
-
-.winner-title {
-    font-size: clamp(3rem, 7vw, 5.5rem);
-    line-height: 1.05;
-    letter-spacing: .01em;
-}
-
-.winner-banner.radiant-bg {
-    background: linear-gradient(100deg, rgba(28, 82, 51, .45), rgba(6, 24, 15, .85));
-    box-shadow: 0 0 35px rgba(112, 226, 161, .12);
-}
-
-.winner-banner.dire-bg {
-    background: linear-gradient(100deg, rgba(91, 27, 35, .45), rgba(29, 8, 12, .85));
-    box-shadow: 0 0 35px rgba(255, 119, 125, .12);
 }
 
 @media (max-width: 640px) {
