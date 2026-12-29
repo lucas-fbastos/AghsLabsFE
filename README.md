@@ -26,3 +26,7 @@ Open `http://localhost:5173`. The dev server proxies `/api` requests to `http://
 Hero and item image paths returned by the API are resolved against Valve's Steam CDN. The custom battlefield background is stored locally at `public/images/battlefield.png`.
 
 The site fonts are bundled in `public/fonts` with their license notices, so no Google Fonts request is needed at runtime. Radiant highlights use Macondo Swash Caps, and Dire highlights use Metal Mania.
+
+## Deploy
+
+Pushing to `master` publishes the site to GitHub Pages. Set the repository variable `VITE_API_BASE_URL` to the API's `https://` address first. The site must be served from the root of a custom domain.
