@@ -1,7 +1,7 @@
 <script setup>
-import FoilCard from '../../ui/FoilCard.vue'
-import HeroArt from '../../ui/HeroArt.vue'
-import ShinyText from '../../ui/ShinyText.vue'
+import FoilCard from '../ui/FoilCard.vue'
+import HeroArt from '../ui/HeroArt.vue'
+import ShinyText from '../ui/ShinyText.vue'
 
 defineProps({
   choice: { type: Object, required: true },
