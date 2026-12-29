@@ -292,6 +292,11 @@ button {
     transition: background .2s;
 }
 
+.ghost-button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
 .ghost-button:hover {
     background: var(--accent-soft);
 }

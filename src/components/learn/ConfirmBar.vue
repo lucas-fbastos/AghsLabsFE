@@ -2,14 +2,17 @@
 import { ArrowRight } from '@lucide/vue'
 
 /** Stays in view while the player scrolls, so the action never sits below a long list. */
-defineProps({ name: { type: String, default: '' } })
+defineProps({
+  name: { type: String, default: '' },
+  busy: { type: Boolean, default: false },
+})
 defineEmits(['confirm'])
 </script>
 
 <template>
   <div v-if="name" class="confirm-bar">
-    <button type="button" class="primary-button w-full sm:w-auto sm:min-w-72" @click="$emit('confirm')">
-      <span class="font-bold">Learn {{ name }}</span><ArrowRight :size="18" aria-hidden="true" />
+    <button type="button" class="primary-button w-full sm:w-auto sm:min-w-72" :disabled="busy" @click="$emit('confirm')">
+      <span class="font-bold">{{ busy ? 'Saving…' : `Learn ${name}` }}</span><ArrowRight :size="18" aria-hidden="true" />
     </button>
   </div>
 </template>

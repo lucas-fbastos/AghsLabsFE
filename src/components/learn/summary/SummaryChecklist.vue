@@ -3,8 +3,12 @@ import { ArrowDown, Check, Lock } from '@lucide/vue'
 import HeroPortrait from '../../HeroPortrait.vue'
 import ShinyText from '../../ui/ShinyText.vue'
 
-defineProps({ choice: { type: Object, required: true } })
-defineEmits(['change'])
+defineProps({
+  choice: { type: Object, required: true },
+  /** While the path is being removed. */
+  busy: { type: Boolean, default: false },
+})
+defineEmits(['stop'])
 
 const LOCKED = ['Track your progress']
 </script>
@@ -37,6 +41,6 @@ const LOCKED = ['Track your progress']
         <span class="text-xs muted">Coming soon</span>
       </li>
     </ol>
-    <button type="button" class="ghost-button mt-5 w-full justify-center" @click="$emit('change')">Change</button>
+    <button type="button" class="ghost-button mt-5 w-full justify-center" :disabled="busy" @click="$emit('stop')">Stop learning</button>
   </div>
 </template>

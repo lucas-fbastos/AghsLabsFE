@@ -2,8 +2,12 @@
 import HeroArt from '../../ui/HeroArt.vue'
 import ShinyText from '../../ui/ShinyText.vue'
 
-defineProps({ choice: { type: Object, required: true } })
-defineEmits(['change'])
+defineProps({
+  choice: { type: Object, required: true },
+  /** While the path is being removed. */
+  busy: { type: Boolean, default: false },
+})
+defineEmits(['stop'])
 </script>
 
 <template>
@@ -15,7 +19,7 @@ defineEmits(['change'])
         <span class="mt-1 block text-[clamp(1.5rem,8vw,1.875rem)] break-words sm:text-4xl"><ShinyText>{{ choice.name }}</ShinyText></span>
         <span class="mt-0.5 block text-xs text-[#d9c8df]">{{ choice.kind }}</span>
       </h1>
-      <button type="button" class="ticket-stub" @click="$emit('change')"><span class="text-sm font-bold">Change</span></button>
+      <button type="button" class="ticket-stub" :disabled="busy" @click="$emit('stop')"><span class="block text-sm leading-tight font-bold">Stop<br>learning</span></button>
     </div>
     <p class="mt-4 text-center text-sm leading-6 muted">Your choice is saved. See how the pros win below.</p>
   </div>

@@ -6,10 +6,14 @@ import SummaryCard from './summary/SummaryCard.vue'
 import SummaryTicket from './summary/SummaryTicket.vue'
 import SummaryChecklist from './summary/SummaryChecklist.vue'
 import { useVariant } from '../../composables/useVariant.js'
-import { roleByKey } from '../../lib/learn.js'
+import { describePath } from '../../lib/learn.js'
 
-const props = defineProps({ path: { type: Object, required: true } })
-defineEmits(['change'])
+const props = defineProps({
+  path: { type: Object, required: true },
+  /** While the path is being removed. */
+  busy: { type: Boolean, default: false },
+})
+defineEmits(['stop'])
 
 const DESIGNS = [
   { key: 'a', name: 'Card', component: SummaryCard },
@@ -18,18 +22,12 @@ const DESIGNS = [
 ]
 const { variant, index, cycle } = useVariant('learn-summary', DESIGNS, 'summary')
 
-const choice = computed(() => {
-  if (props.path.type === 'hero') {
-    return { name: props.path.hero.localizedName, kind: 'Hero', hero: props.path.hero }
-  }
-  const role = roleByKey(props.path.role)
-  return { name: role.label, kind: `Position ${role.position}`, hero: role.heroes[0] }
-})
+const choice = computed(() => describePath(props.path))
 </script>
 
 <template>
   <div>
-    <component :is="variant.component" :choice="choice" @change="$emit('change')" />
+    <component :is="variant.component" :choice="choice" :busy="busy" @stop="$emit('stop')" />
     <div class="mt-6 flex justify-center">
       <VariantSwitcher label="Summary" :name="variant.name" :position="index + 1" :total="DESIGNS.length" @cycle="cycle" />
     </div>

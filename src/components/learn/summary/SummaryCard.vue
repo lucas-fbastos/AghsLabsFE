@@ -3,8 +3,12 @@ import FoilCard from '../../ui/FoilCard.vue'
 import HeroArt from '../../ui/HeroArt.vue'
 import ShinyText from '../../ui/ShinyText.vue'
 
-defineProps({ choice: { type: Object, required: true } })
-defineEmits(['change'])
+defineProps({
+  choice: { type: Object, required: true },
+  /** While the path is being removed. */
+  busy: { type: Boolean, default: false },
+})
+defineEmits(['stop'])
 </script>
 
 <template>
@@ -17,7 +21,7 @@ defineEmits(['change'])
       </h1>
       <p class="mt-1 text-sm text-[#ecdff0]">{{ choice.kind }}</p>
       <p class="mt-4 text-sm leading-6 text-[#d9ddd4]">Your choice is saved. See how the pros win below.</p>
-      <button type="button" class="ghost-button mt-5 w-full justify-center" @click="$emit('change')">Change</button>
+      <button type="button" class="ghost-button mt-5 w-full justify-center" :disabled="busy" @click="$emit('stop')">Stop learning</button>
     </div>
   </FoilCard>
 </template>

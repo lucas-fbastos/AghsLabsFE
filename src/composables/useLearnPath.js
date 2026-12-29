@@ -1,37 +1,84 @@
-import { readonly, ref, watch } from 'vue'
-import { roleByKey } from '../lib/learn.js'
+import { readonly, ref, shallowRef, watch } from 'vue'
+import { api } from '../lib/api.js'
+import { roleByKey, toLearnPath, toLearningRequest } from '../lib/learn.js'
 import { readJson, writeJson } from '../lib/storage.js'
 import { useSession } from './useSession.js'
 
 const { user } = useSession()
-const storageKey = () => `aghs-labs:learn-path:${user.value.accountId}`
 
-function isValid(value) {
-  if (value?.type === 'role') return Boolean(roleByKey(value.role))
-  return value?.type === 'hero' && value.hero?.id != null && typeof value.hero.localizedName === 'string'
+/** What the signed-in player is learning, newest first. */
+const paths = shallowRef([])
+/** `idle` when signed out, then `loading`, and `ready` or `error`. */
+const status = ref('idle')
+const error = ref('')
+
+const isSignedInAs = accountId => user.value?.accountId === accountId
+
+// Choices used to be kept in the browser, one per player.
+const oldKey = accountId => `aghs-labs:learn-path:${accountId}`
+function oldChoice(accountId) {
+  const stored = readJson(oldKey(accountId))
+  if (stored?.type === 'role' && roleByKey(stored.role)) return stored
+  return stored?.type === 'hero' && stored.hero?.id != null ? stored : null
 }
 
-/** What the signed-in player chose to learn. Signing out keeps it for their next visit. */
-const path = ref(null)
-watch(() => user.value?.accountId, (accountId) => {
-  const stored = accountId ? readJson(storageKey()) : null
-  path.value = isValid(stored) ? stored : null
-}, { immediate: true, flush: 'sync' })
-
-function save(next) {
-  if (!user.value || !isValid(next)) return
-  path.value = next
-  writeJson(storageKey(), next)
+/** Moves a choice kept in the browser to the account. It stays in the browser until that worked. */
+async function moveOldChoice(accountId) {
+  const choice = oldChoice(accountId)
+  if (!choice) return
+  try {
+    await api.addLearning(accountId, toLearningRequest(choice))
+  } catch (err) {
+    // A choice the server will never accept is not worth keeping.
+    if (err.status !== 400) throw err
+  }
+  writeJson(oldKey(accountId), null)
 }
 
-/** Forgets the choice for good, for an account that turned out not to exist. */
+async function load() {
+  const accountId = user.value?.accountId
+  paths.value = []
+  error.value = ''
+  status.value = accountId ? 'loading' : 'idle'
+  if (!accountId) return
+  try {
+    await moveOldChoice(accountId)
+    const learnings = await api.learnings(accountId)
+    if (!isSignedInAs(accountId)) return
+    paths.value = learnings.map(toLearnPath)
+    status.value = 'ready'
+  } catch (err) {
+    if (!isSignedInAs(accountId)) return
+    error.value = err.message
+    status.value = 'error'
+  }
+}
+watch(() => user.value?.accountId, load, { immediate: true, flush: 'sync' })
+
+/** Adds a role or hero, `{ type: 'role', role }` or `{ type: 'hero', hero }`, and returns its path. */
+async function add(choice) {
+  const { accountId } = user.value
+  const path = toLearnPath(await api.addLearning(accountId, toLearningRequest(choice)))
+  if (isSignedInAs(accountId) && !paths.value.some(entry => entry.learningId === path.learningId)) {
+    paths.value = [path, ...paths.value]
+  }
+  return path
+}
+
+async function remove(learningId) {
+  const { accountId } = user.value
+  await api.removeLearning(accountId, learningId)
+  if (isSignedInAs(accountId)) paths.value = paths.value.filter(entry => entry.learningId !== learningId)
+}
+
+/** Forgets everything, for an account that turned out not to exist. */
 function forget() {
   if (!user.value) return
-  path.value = null
-  writeJson(storageKey(), null)
+  const { accountId } = user.value
+  writeJson(oldKey(accountId), null)
+  // Nobody will look at these again, so a failure does not matter.
+  paths.value.forEach(({ learningId }) => api.removeLearning(accountId, learningId).catch(() => {}))
+  paths.value = []
 }
 
-const chooseRole = (role, source = 'manual') => save({ type: 'role', role, source })
-const chooseHero = ({ id, localizedName, image }) => save({ type: 'hero', hero: { id, localizedName, image } })
-
-export const useLearnPath = () => ({ path: readonly(path), chooseRole, chooseHero, forget })
+export const useLearnPath = () => ({ paths, status: readonly(status), error: readonly(error), load, add, remove, forget })

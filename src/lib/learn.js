@@ -1,9 +1,10 @@
 const hero = (localizedName, slug) => ({ localizedName, image: `/apps/dota2/images/dota_react/heroes/${slug}.png` })
 
-/** In position order, 1 to 5. The first hero is the face of the role. */
+/** In position order, 1 to 5. The first hero is the face of the role. `code` is its name in the API. */
 export const ROLES = [
   {
     key: 'carry',
+    code: 'CARRY',
     position: 1,
     label: 'Hard Carry',
     summary: 'Weak early, unstoppable late. Farm the safe lane, then win fights and take objectives.',
@@ -12,6 +13,7 @@ export const ROLES = [
   },
   {
     key: 'mid',
+    code: 'MID',
     position: 2,
     label: 'Mid',
     summary: 'Win the 1v1 lane, level up fastest, and turn your ultimate into early kills across the map.',
@@ -20,6 +22,7 @@ export const ROLES = [
   },
   {
     key: 'offlane',
+    code: 'OFFLANE',
     position: 3,
     label: 'Offlaner',
     summary: 'Pressure the enemy carry, then stand in front of your team and start the fights.',
@@ -28,6 +31,7 @@ export const ROLES = [
   },
   {
     key: 'soft',
+    code: 'SOFT_SUPPORT',
     position: 4,
     label: 'Support',
     summary: 'Make plays. Control your lane, then be the first to roam and set up kills.',
@@ -36,6 +40,7 @@ export const ROLES = [
   },
   {
     key: 'hard',
+    code: 'HARD_SUPPORT',
     position: 5,
     label: 'Dedicated Support',
     summary: 'Protect your carry, place the wards, and change fights with very little gold.',
@@ -45,6 +50,22 @@ export const ROLES = [
 ]
 
 export const roleByKey = key => ROLES.find(role => role.key === key)
+
+/** A learning from the API as `{ learningId, type: 'role', role }` or `{ learningId, type: 'hero', hero }`. */
+export const toLearnPath = ({ learningId, type, role, hero: learned }) => type === 'ROLE'
+  ? { learningId, type: 'role', role: ROLES.find(entry => entry.code === role).key }
+  : { learningId, type: 'hero', hero: learned }
+
+export const toLearningRequest = path => path.type === 'role'
+  ? { type: 'ROLE', role: roleByKey(path.role).code }
+  : { type: 'HERO', heroId: path.hero.id }
+
+/** What to show for a path: its name, what it is, and its hero art. */
+export function describePath(path) {
+  if (path.type === 'hero') return { name: path.hero.localizedName, kind: 'Hero', hero: path.hero }
+  const role = roleByKey(path.role)
+  return { name: role.label, kind: `Position ${role.position}`, hero: role.heroes[0] }
+}
 
 /** Teammates can win the same match, so its ID alone is not unique. */
 export const winKey = win => `${win.match.matchId}-${win.player.accountId}`

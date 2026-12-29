@@ -6,11 +6,11 @@ import HeroFilters from '../heroes/HeroFilters.vue'
 import ConfirmBar from './ConfirmBar.vue'
 import { useHeroRoster } from '../../composables/useHeroRoster.js'
 
-const props = defineProps({ initial: { type: Object, default: null } })
+defineProps({ busy: { type: Boolean, default: false } })
 defineEmits(['confirm'])
 
 const { filtered, loading, error, query, attribute, load } = useHeroRoster()
-const selected = ref(props.initial)
+const selected = ref(null)
 </script>
 
 <template>
@@ -30,6 +30,6 @@ const selected = ref(props.initial)
       <p v-else class="v-panel p-8 text-center text-sm muted">No heroes match your search.</p>
     </template>
 
-    <ConfirmBar :name="selected?.localizedName" @confirm="$emit('confirm', selected)" />
+    <ConfirmBar :name="selected?.localizedName" :busy="busy" @confirm="$emit('confirm', selected)" />
   </div>
 </template>

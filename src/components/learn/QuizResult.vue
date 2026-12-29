@@ -6,7 +6,10 @@ import ResultSplash from './result/ResultSplash.vue'
 import ResultEmblem from './result/ResultEmblem.vue'
 import { useVariant } from '../../composables/useVariant.js'
 
-defineProps({ result: { type: Object, required: true } })
+defineProps({
+  result: { type: Object, required: true },
+  busy: { type: Boolean, default: false },
+})
 defineEmits(['accept', 'other', 'retake'])
 
 const DESIGNS = [
@@ -24,8 +27,8 @@ const { variant, index, cycle } = useVariant('learn-result', DESIGNS, 'result')
       <p class="mt-3 text-sm leading-6 muted">Also a good fit: <b class="text-[#edf0e9]">{{ result.runnerUp.label }}</b></p>
     </component>
     <div class="mx-auto mt-6 grid max-w-md gap-2.5">
-      <button type="button" class="primary-button w-full" @click="$emit('accept')">
-        <span class="font-bold">Learn this role</span><ArrowRight :size="18" aria-hidden="true" />
+      <button type="button" class="primary-button w-full" :disabled="busy" @click="$emit('accept')">
+        <span class="font-bold">{{ busy ? 'Saving…' : 'Learn this role' }}</span><ArrowRight :size="18" aria-hidden="true" />
       </button>
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" class="ghost-button justify-center" @click="$emit('other')"><span class="text-sm">Choose another role</span></button>
