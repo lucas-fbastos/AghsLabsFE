@@ -17,7 +17,7 @@ defineEmits(['change'])
       </h1>
       <button type="button" class="ticket-stub" @click="$emit('change')"><span class="text-sm font-bold">Change</span></button>
     </div>
-    <p class="mt-4 text-center text-sm leading-6 muted">Your choice is saved. Your learn path is coming soon.</p>
+    <p class="mt-4 text-center text-sm leading-6 muted">Your choice is saved. See how the pros win below.</p>
   </div>
 </template>
 

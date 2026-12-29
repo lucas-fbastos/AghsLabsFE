@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import VariantSwitcher from '../VariantSwitcher.vue'
+import ProWins from './ProWins.vue'
 import SummaryCard from './summary/SummaryCard.vue'
 import SummaryTicket from './summary/SummaryTicket.vue'
 import SummaryChecklist from './summary/SummaryChecklist.vue'
@@ -32,5 +33,6 @@ const choice = computed(() => {
     <div class="mt-6 flex justify-center">
       <VariantSwitcher label="Summary" :name="variant.name" :position="index + 1" :total="DESIGNS.length" @cycle="cycle" />
     </div>
+    <ProWins :path="path" :name="choice.name" />
   </div>
 </template>

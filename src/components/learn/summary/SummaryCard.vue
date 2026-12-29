@@ -16,7 +16,7 @@ defineEmits(['change'])
         <span class="mt-1 block text-5xl"><ShinyText>{{ choice.name }}</ShinyText></span>
       </h1>
       <p class="mt-1 text-sm text-[#ecdff0]">{{ choice.kind }}</p>
-      <p class="mt-4 text-sm leading-6 text-[#d9ddd4]">Your choice is saved. Your learn path is coming soon.</p>
+      <p class="mt-4 text-sm leading-6 text-[#d9ddd4]">Your choice is saved. See how the pros win below.</p>
       <button type="button" class="ghost-button mt-5 w-full justify-center" @click="$emit('change')">Change</button>
     </div>
   </FoilCard>

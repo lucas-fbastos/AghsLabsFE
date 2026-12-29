@@ -46,6 +46,9 @@ export const ROLES = [
 
 export const roleByKey = key => ROLES.find(role => role.key === key)
 
+/** Teammates can win the same match, so its ID alone is not unique. */
+export const winKey = win => `${win.match.matchId}-${win.player.accountId}`
+
 /**
  * `points` are in ROLES order. Playstyle weighs the most, so the other answers refine it
  * instead of contradicting it. `said` completes "You like to … and …".

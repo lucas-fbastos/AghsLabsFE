@@ -1,10 +1,11 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { ArrowRight, RefreshCw, Trophy, UserRound } from '@lucide/vue'
+import { ArrowRight, RefreshCw, Trophy } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import { api } from '../lib/api.js'
-import { formatDuration, imageUrl } from '../lib/dota.js'
+import { formatDuration } from '../lib/dota.js'
 import HeroPortrait from './HeroPortrait.vue'
+import PlayerIdentity from './PlayerIdentity.vue'
 
 const roles = ref([])
 const loading = ref(true)
@@ -22,7 +23,6 @@ const visibleRoles = computed(() => roles.value.filter(role => {
 }))
 
 const playerName = player => player?.personaName || `Account ${player?.accountId}`
-const teamLabel = player => player?.teamTag || player?.teamName || ''
 const matchDate = value => {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return 'Recent win'
@@ -140,33 +140,7 @@ onBeforeUnmount(() => controller?.abort())
             </span>
           </div>
 
-          <div class="mt-6 flex min-w-0 items-center gap-3">
-            <img
-              v-if="imageUrl(role.player.avatarFull)"
-              :src="imageUrl(role.player.avatarFull)"
-              :alt="playerName(role.player)"
-              class="size-14 shrink-0 rounded-xl object-cover"
-              loading="lazy"
-            />
-            <span v-else class="grid size-14 shrink-0 place-items-center rounded-xl bg-[#d946ff]/10 text-[#d946ff]">
-              <UserRound :size="25" aria-hidden="true" />
-            </span>
-            <div class="min-w-0">
-              <p class="display-font truncate text-xl text-[#f6f1e5]">
-                {{ playerName(role.player) }}
-              </p>
-              <p v-if="teamLabel(role.player)" class="mt-1 truncate text-xs muted">
-                {{ teamLabel(role.player) }}
-              </p>
-              <p v-else class="mt-1 text-xs muted">Professional player</p>
-              <RouterLink
-                :to="`/players/${role.player.accountId}`"
-                class="pointer-events-auto mt-2 inline-flex items-center rounded-full border border-[#d946ff]/45 bg-[#d946ff]/10 px-2.5 py-1 text-[.62rem] font-bold text-[#ea73ff] transition hover:border-[#ea73ff] hover:bg-[#d946ff]/20 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d946ff]"
-              >
-                View player profile
-              </RouterLink>
-            </div>
-          </div>
+          <PlayerIdentity :player="role.player" class="mt-6" />
 
           <div class="mt-7 rounded-xl border border-white/10 bg-black/30 p-4">
             <div class="flex items-center gap-3">

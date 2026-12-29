@@ -1,12 +1,12 @@
 <script setup>
-import { Check, Lock } from '@lucide/vue'
+import { ArrowDown, Check, Lock } from '@lucide/vue'
 import HeroPortrait from '../../HeroPortrait.vue'
 import ShinyText from '../../ui/ShinyText.vue'
 
 defineProps({ choice: { type: Object, required: true } })
 defineEmits(['change'])
 
-const LOCKED = ['Follow your learn path', 'Track your progress']
+const LOCKED = ['Track your progress']
 </script>
 
 <template>
@@ -23,6 +23,13 @@ const LOCKED = ['Follow your learn path', 'Track your progress']
           <span class="block text-xs leading-5 text-[#c5cec8]">{{ choice.name }}, {{ choice.kind.toLowerCase() }}</span>
         </span>
         <HeroPortrait :hero="choice.hero" aria-hidden="true" />
+      </li>
+      <li class="v-panel flex items-center gap-3 p-3">
+        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-bright)]"><ArrowDown :size="18" aria-hidden="true" /></span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm font-bold text-white">Follow your learn path</span>
+          <span class="block text-xs leading-5 text-[#c5cec8]">See how the pros win below</span>
+        </span>
       </li>
       <li v-for="step in LOCKED" :key="step" class="v-panel flex items-center gap-3 border-dashed p-3">
         <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white/8 text-[#aab4b1]"><Lock :size="15" aria-hidden="true" /></span>

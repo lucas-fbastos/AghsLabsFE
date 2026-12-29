@@ -45,6 +45,8 @@ export const api = {
   liveMatches: (limit = 10, signal) => get(`/matches/live?limit=${limit}`, signal),
   featuredProPlayers: (signal) => get('/players/featured', signal, 'No featured pro players are available.'),
   heroes: (signal) => get('/heroes', signal, 'No heroes are available yet. Please try again later.'),
+  /** Pass either `position` (1 to 5) or `heroId`. */
+  learnProMatches: ({ position, heroId }, signal) => get(withQuery('/learn/pro-matches', { position, heroId }), signal),
   player: (id, signal) => get(`/player/${id}`, signal, 'We could not find this profile 😢'),
   playerSearch: (query, kind = 'any', signal) => get(
     withQuery('/players/search', { q: query, kind }),
