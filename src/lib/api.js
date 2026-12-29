@@ -11,10 +11,15 @@ function withQuery(path, parameters) {
 
 const httpError = (message, status) => Object.assign(new Error(message), { status })
 
-async function request(path, { method = 'GET', signal, messages = {} } = {}) {
+async function request(path, { method = 'GET', body, signal, messages = {} } = {}) {
   let response
   try {
-    response = await fetch(`${API_BASE}${path}`, { method, signal, headers: { Accept: 'application/json' } })
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      signal,
+      headers: { Accept: 'application/json', ...(body && { 'Content-Type': 'application/json' }) },
+      body: body && JSON.stringify(body),
+    })
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new Error('We could not reach Aghs Labs right now. Please try again in a moment.')
@@ -45,6 +50,16 @@ export const api = {
   liveMatches: (limit = 10, signal) => get(`/matches/live?limit=${limit}`, signal),
   featuredProPlayers: (signal) => get('/players/featured', signal, 'No featured pro players are available.'),
   heroes: (signal) => get('/heroes', signal, 'No heroes are available yet. Please try again later.'),
+  learnings: (accountId, signal) => get(`/player/${accountId}/learnings`, signal),
+  /** `learning` is `{ type: 'HERO', heroId }` or `{ type: 'ROLE', role }`. Adding it twice is fine. */
+  addLearning: async (accountId, learning) => (await request(`/player/${accountId}/learnings`, {
+    method: 'POST',
+    body: learning,
+    messages: { 400: 'This can’t be learned yet. Please pick something else.' },
+  })).json(),
+  removeLearning: (accountId, learningId) => request(`/player/${accountId}/learnings/${learningId}`, { method: 'DELETE' }),
+  /** Pass either `position` (1 to 5) or `heroId`. */
+  learnProMatches: ({ position, heroId }, signal) => get(withQuery('/learn/pro-matches', { position, heroId }), signal),
   player: (id, signal) => get(`/player/${id}`, signal, 'We could not find this profile 😢'),
   playerSearch: (query, kind = 'any', signal) => get(
     withQuery('/players/search', { q: query, kind }),

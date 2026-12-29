@@ -1,5 +1,6 @@
 <script setup>
 import {onMounted, onUnmounted, ref} from 'vue'
+import LearnBanner from '../components/learn/LearnBanner.vue'
 import MatchSearch from '../components/MatchSearch.vue'
 import FeaturedProPlayers from '../components/FeaturedProPlayers.vue'
 import {ArrowDown, Crosshair, Shield, Trophy} from '@lucide/vue'
@@ -33,30 +34,28 @@ onUnmounted(() => {
 
 <template>
   <main>
-    <section ref="homeScene" class="home-scene relative flex min-h-[68svh] items-center justify-center overflow-hidden pt-19 sm:min-h-[70svh]">
-      <div class="hero-content-glass site-container relative z-10 mx-auto flex flex-col items-center pb-12 pt-10 text-center sm:pb-8">
-        <div
-            class="mb-5 inline-flex items-center gap-2 rounded-full border border-[#d946ff]/40 bg-black px-4 py-2 text-[.65rem] font-bold uppercase tracking-[.2em] text-[#d946ff]">
-          <span class="size-1.5 rounded-full bg-[#d946ff] shadow-[0_0_12px_#d946ff]"></span> The battlefield, decoded
-        </div>
-        <h1 class="display-font max-w-217.5 text-[clamp(2.8rem,6.2vw,5.6rem)] leading-[.98] tracking-[-.045em] text-[#f6f1e5] [text-shadow:0_4px_30px_rgba(0,0,0,.8)]">
-          Every match has <span class="text-[#d946ff]">a story.</span></h1>
-        <p class="mt-4 max-w-xl text-sm leading-7 text-[#d9ddd4] [text-shadow:0_2px_12px_#000] sm:text-base">Search any
-          Dota 2 match to see the plays, players, and numbers behind the final throne.</p>
+    <section ref="homeScene" class="home-scene relative flex min-h-[90svh] flex-col items-center justify-center overflow-hidden pt-26 pb-6">
+      <LearnBanner class="site-container relative z-10" />
+      <RouterLink to="/#find-match" class="relative z-10 mt-4 grid size-11 place-items-center text-[#e5ddc8]" aria-label="Go to match search">
+        <ArrowDown :size="19"/>
+      </RouterLink>
+    </section>
+    <section id="find-match" class="bg-[#151515] py-16 sm:py-20" aria-labelledby="find-match-title">
+      <div class="site-container flex flex-col items-center text-center">
+        <p class="eyebrow">The battlefield, decoded</p>
+        <h2 id="find-match-title" class="display-font mt-3 text-[clamp(2.2rem,5vw,3.8rem)] leading-tight text-[#f6f1e5]">
+          Every match has <span class="text-[#d946ff]">a story.</span></h2>
+        <p class="mt-3 max-w-xl text-sm leading-7 text-[#d9ddd4] sm:text-base">Search any Dota 2 match to see the plays,
+          players, and numbers behind the final throne.</p>
         <div class="mt-7 w-full max-w-190">
           <MatchSearch/>
         </div>
         <div
-            class="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[.69rem] font-bold uppercase tracking-[.15em] text-[#d4ddd3] sm:gap-x-12">
-          <span class="flex items-center gap-2"><Crosshair :size="16"
-                                                           class="text-[#d946ff]"/> Match breakdowns</span><span
-            class="flex items-center gap-2"><Shield :size="16" class="text-[#d946ff]"/> Hero builds</span><span
-            class="flex items-center gap-2"><Trophy :size="16" class="text-[#d946ff]"/> Performance picks</span></div>
+            class="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[.69rem] font-bold uppercase tracking-[.15em] text-[#d4ddd3] sm:gap-x-12">
+          <span class="flex items-center gap-2"><Crosshair :size="16" class="text-[#d946ff]"/> Match breakdowns</span>
+          <span class="flex items-center gap-2"><Shield :size="16" class="text-[#d946ff]"/> Hero builds</span>
+          <span class="flex items-center gap-2"><Trophy :size="16" class="text-[#d946ff]"/> Performance picks</span></div>
       </div>
-      <a href="#explore" class="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-[#e5ddc8]"
-         aria-label="Scroll to explore">
-        <ArrowDown :size="19"/>
-      </a>
     </section>
     <FeaturedProPlayers />
     <section id="explore" class="relative border-t border-white/10 bg-[#151515] py-20">

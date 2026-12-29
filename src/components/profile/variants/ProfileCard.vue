@@ -15,6 +15,7 @@ defineProps({
   <div class="card-page">
     <PlayerCard class="card-page-card" :player="overview.player" :lifetime="lifetime" :hero="overview.favoriteHeroes[0]?.hero" :streak="overview.currentStreak" :form="overview.recentForm" />
     <div class="card-page-body">
+      <slot />
       <MatchList :matches="overview.matches" layout="panel" />
       <HeroStats :best="overview.bestHeroes" :favorites="overview.favoriteHeroes" :min-games="overview.bestHeroesMinGames" layout="bars" split />
       <RecordTiles :records="overview.records" />

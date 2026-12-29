@@ -43,7 +43,7 @@ const supportMvps = computed(() => playersBySlot(match.value, match.value.insigh
 <template>
   <main class="subtle-grid min-h-screen overflow-x-clip pt-23 pb-20 sm:pt-29">
     <div class="site-container">
-      <RouterLink to="/" class="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--accent-bright)] sm:mb-4">
+      <RouterLink to="/#find-match" class="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--accent-bright)] sm:mb-4">
         <ArrowLeft :size="16" aria-hidden="true" />New search
       </RouterLink>
       <div v-if="loading" class="grid min-h-[55vh] place-items-center" role="status">
