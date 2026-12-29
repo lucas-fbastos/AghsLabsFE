@@ -49,3 +49,11 @@ export function heroCropUrl(path) {
 }
 
 export const itemIconUrl = key => key ? `${CDN}/apps/dota2/images/dota_react/items/${key}.png` : ''
+
+export const ATTRIBUTES = [
+  { key: 'str', label: 'Strength' },
+  { key: 'agi', label: 'Agility' },
+  { key: 'int', label: 'Intelligence' },
+  { key: 'all', label: 'Universal' },
+]
+export const attributeName = key => ATTRIBUTES.find(attribute => attribute.key === key)?.label || 'Universal'

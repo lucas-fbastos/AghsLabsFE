@@ -29,7 +29,8 @@
     src: url('/fonts/MetalMania-Regular.ttf') format('truetype');
     font-style: normal;
     font-weight: 400;
-    font-display: swap;
+    /* Its shapes are nothing like the fallback's, so wait for it instead of swapping mid-view. */
+    font-display: block;
 }
 
 :root {
@@ -614,4 +615,18 @@ html:has(.reel) {
 
 .result-none {
     --result: var(--unknown);
+}
+
+/* A hero that grows, or moves out of the way. Driven by useHeroRepel. */
+.hero-repel {
+    position: relative;
+    z-index: var(--lift, 0);
+    transform: translate(var(--push-x, 0), var(--push-y, 0)) scale(var(--grow, 1));
+    transition: transform .35s cubic-bezier(.34, 1.4, .64, 1), border-color .2s, background-color .2s, box-shadow .3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-repel {
+        transition: none;
+    }
 }

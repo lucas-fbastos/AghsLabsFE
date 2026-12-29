@@ -14,7 +14,7 @@ import SectionHeader from '../components/SectionHeader.vue'
         <h2 class="display-font mt-6 text-3xl">Tournament data is coming</h2>
         <p class="mt-3 max-w-md text-sm leading-7 muted">The Aghs Labs API does not expose tournaments yet. When that
           endpoint is available, this page can show live event data.</p>
-        <RouterLink to="/" class="primary-button mt-7">Analyze a match</RouterLink>
+        <RouterLink to="/#find-match" class="primary-button mt-7">Analyze a match</RouterLink>
       </div>
     </div>
   </main>

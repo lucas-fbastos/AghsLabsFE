@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { RefreshCw, UserRound } from '@lucide/vue'
 import VariantSwitcher from '../components/VariantSwitcher.vue'
 import ProfileMessage from '../components/profile/ProfileMessage.vue'
@@ -8,6 +8,8 @@ import ProfileSkeleton from '../components/profile/ProfileSkeleton.vue'
 import ProfileCard from '../components/profile/variants/ProfileCard.vue'
 import ProfileFeed from '../components/profile/variants/ProfileFeed.vue'
 import ProfileMomentum from '../components/profile/variants/ProfileMomentum.vue'
+import { useLearnPath } from '../composables/useLearnPath.js'
+import { useSession } from '../composables/useSession.js'
 import { useVariant } from '../composables/useVariant.js'
 import { api } from '../lib/api.js'
 
@@ -17,13 +19,24 @@ const VARIANTS = [
   { key: 'c', name: 'Momentum', component: ProfileMomentum },
 ]
 const route = useRoute()
+const router = useRouter()
+const { user, signOut } = useSession()
+const { forget } = useLearnPath()
 const { variant, index, cycle } = useVariant('profile', VARIANTS)
 const overview = ref(null)
 const failure = ref(null)
+const isOwnProfile = computed(() => user.value?.accountId === route.params.id)
 let controller
 
 // Without any wins or losses there is no rate, and no lifetime record worth showing.
 const lifetime = computed(() => overview.value?.lifetime?.winRate == null ? null : overview.value.lifetime)
+
+/** The signed-in account does not exist, so nothing stored for it is worth keeping. */
+function signInAgain() {
+  forget()
+  signOut()
+  router.push('/learn')
+}
 
 async function load(id) {
   controller?.abort()
@@ -49,7 +62,10 @@ onBeforeUnmount(() => {
 <template>
   <main class="subtle-grid min-h-screen overflow-x-clip pt-23 pb-28 sm:pt-29">
     <div class="site-container max-w-7xl">
-      <ProfileMessage v-if="failure === 'missing'" :icon="UserRound" title="Player not found" text="Check the link, or pick another player.">
+      <ProfileMessage v-if="failure === 'missing' && isOwnProfile" :icon="UserRound" title="We couldn’t find your account" text="Sign in again and pick your account from the search.">
+        <button type="button" class="primary-button min-h-12" @click="signInAgain">Sign in again</button>
+      </ProfileMessage>
+      <ProfileMessage v-else-if="failure === 'missing'" :icon="UserRound" title="Player not found" text="Check the link, or pick another player.">
         <RouterLink to="/players" class="ghost-button min-h-12 text-sm font-bold">Go to players</RouterLink>
       </ProfileMessage>
       <ProfileMessage v-else-if="failure" role="alert" :icon="RefreshCw" title="Couldn’t load this profile" text="Something went wrong on our side.">

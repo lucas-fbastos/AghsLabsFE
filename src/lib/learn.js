@@ -1,0 +1,115 @@
+const hero = (localizedName, slug) => ({ localizedName, image: `/apps/dota2/images/dota_react/heroes/${slug}.png` })
+
+/** In position order, 1 to 5. The first hero is the face of the role. */
+export const ROLES = [
+  {
+    key: 'carry',
+    position: 1,
+    label: 'Hard Carry',
+    summary: 'Weak early, unstoppable late. Farm the safe lane, then win fights and take objectives.',
+    items: ['Battle Fury', 'Black King Bar', 'Satanic'],
+    heroes: [hero('Juggernaut', 'juggernaut'), hero('Phantom Assassin', 'phantom_assassin'), hero('Luna', 'luna'), hero('Drow Ranger', 'drow_ranger')],
+  },
+  {
+    key: 'mid',
+    position: 2,
+    label: 'Mid',
+    summary: 'Win the 1v1 lane, level up fastest, and turn your ultimate into early kills across the map.',
+    items: ['Witch Blade', 'Orchid Malevolence', 'Kaya'],
+    heroes: [hero('Queen of Pain', 'queenofpain'), hero('Storm Spirit', 'storm_spirit'), hero('Ember Spirit', 'ember_spirit'), hero('Puck', 'puck')],
+  },
+  {
+    key: 'offlane',
+    position: 3,
+    label: 'Offlaner',
+    summary: 'Pressure the enemy carry, then stand in front of your team and start the fights.',
+    items: ['Blade Mail', 'Vanguard', 'Blink Dagger'],
+    heroes: [hero('Axe', 'axe'), hero('Centaur Warrunner', 'centaur'), hero('Beastmaster', 'beastmaster'), hero('Dark Seer', 'dark_seer')],
+  },
+  {
+    key: 'soft',
+    position: 4,
+    label: 'Support',
+    summary: 'Make plays. Control your lane, then be the first to roam and set up kills.',
+    items: ['Spirit Vessel', 'Drum of Endurance', "Eul's Scepter"],
+    heroes: [hero('Lion', 'lion'), hero('Spirit Breaker', 'spirit_breaker'), hero('Hoodwink', 'hoodwink'), hero('Dark Willow', 'dark_willow')],
+  },
+  {
+    key: 'hard',
+    position: 5,
+    label: 'Dedicated Support',
+    summary: 'Protect your carry, place the wards, and change fights with very little gold.',
+    items: ['Force Staff', 'Glimmer Cape', 'Solar Crest'],
+    heroes: [hero('Warlock', 'warlock'), hero('Silencer', 'silencer'), hero('Ancient Apparition', 'ancient_apparition'), hero('Undying', 'undying')],
+  },
+]
+
+export const roleByKey = key => ROLES.find(role => role.key === key)
+
+/**
+ * `points` are in ROLES order. Playstyle weighs the most, so the other answers refine it
+ * instead of contradicting it. `said` completes "You like to … and …".
+ */
+export const QUESTIONS = [
+  {
+    key: 'playstyle',
+    title: 'How do you like to play?',
+    options: [
+      { key: 'farm', label: 'Farm for big items', detail: 'Mid to late game fights, with high hero and objective damage.', said: 'farm for big items', points: [6, 5, 0, 0, 0] },
+      { key: 'help', label: 'Help the team', detail: 'Buy team items, scout the map, roam, and help others take objectives.', said: 'help your team', points: [0, 0, 0, 5, 5] },
+      { key: 'front', label: 'Lead the charge', detail: 'Farm early to mid game, be the first point of contact, and take objectives.', said: 'lead the charge', points: [0, 2, 6, 1, 0] },
+    ],
+  },
+  {
+    key: 'activity',
+    title: 'When do you like to get active?',
+    options: [
+      { key: 'start', label: 'As soon as it starts', detail: 'Buy items for the team, control the lane, and zone out enemies.', said: 'get active from the first minute', points: [0, 0, 1, 1, 4] },
+      { key: 'soon', label: 'Soon', detail: 'Pressure the enemy heroes while farming a few small items.', said: 'pressure enemies early', points: [0, 1, 2, 3, 0] },
+      { key: 'skills', label: 'When my strong skills are ready', detail: 'Use a level advantage to get kills or objectives.', said: 'strike once your strong skills are ready', points: [0, 4, 1, 1, 0] },
+      { key: 'items', label: 'When my items are ready', detail: 'Join early after a good start, otherwise when it feels right.', said: 'join fights once your items are ready', points: [4, 1, 1, 0, 1] },
+    ],
+  },
+  {
+    key: 'archetypes',
+    title: 'Which archetypes do you like the most?',
+    hint: 'Pick one or more.',
+    multiple: true,
+    options: [
+      { key: 'durable', label: 'Durable', points: [1, 0, 3, 0, 0] },
+      { key: 'initiator', label: 'Initiator', points: [0, 0, 3, 2, 0] },
+      { key: 'nuker', label: 'Nuker', points: [0, 3, 0, 2, 1] },
+      { key: 'escapist', label: 'Escapist', points: [1, 3, 0, 1, 0] },
+      { key: 'control', label: 'Control', points: [0, 1, 1, 2, 3] },
+      { key: 'physical', label: 'Physical damage', points: [3, 0, 1, 0, 0] },
+    ],
+  },
+]
+
+const [PLAYSTYLE, ACTIVITY, ARCHETYPES] = QUESTIONS
+const option = (question, key) => question.options.find(entry => entry.key === key)
+
+/** `answers`: { playstyle: key, activity: key, archetypes: [key, …] }, all answered. */
+export function recommendRole(answers) {
+  const playstyle = option(PLAYSTYLE, answers.playstyle)
+  const activity = option(ACTIVITY, answers.activity)
+  const archetypes = answers.archetypes.map(key => option(ARCHETYPES, key))
+
+  const ranked = ROLES.map((role, index) => {
+    // Averaged, so picking many archetypes does not outweigh the other answers.
+    const liked = archetypes.reduce((sum, entry) => sum + entry.points[index], 0) / archetypes.length
+    const lane = playstyle.points[index]
+    const timing = activity.points[index]
+    return { role, lane, timing, score: lane + timing + liked }
+  }).sort((a, b) => {
+    // The averages are fractions, so equal scores can differ by a rounding error.
+    const gap = b.score - a.score
+    return Math.abs(gap) > 1e-9 ? gap : b.lane - a.lane || b.timing - a.timing || a.role.position - b.role.position
+  })
+
+  return {
+    best: ranked[0].role,
+    runnerUp: ranked[1].role,
+    reason: `You like to ${playstyle.said} and ${activity.said}.`,
+  }
+}
