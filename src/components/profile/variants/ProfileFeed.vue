@@ -24,7 +24,8 @@ function jump(index) {
     <ProfileHeader :player="overview.player" :lifetime="lifetime" />
     <MomentumRun v-if="overview.matches.length" class="mt-2.5" :matches="overview.matches" :form="overview.recentForm" :streak="overview.currentStreak" :selected="selected" @select="jump" />
     <div class="feed-body">
-      <MatchList ref="list" :matches="overview.matches" layout="cards" class="min-w-0" />
+      <div v-if="$slots.default" class="feed-top"><slot /></div>
+      <MatchList ref="list" :matches="overview.matches" layout="cards" class="feed-main min-w-0" />
       <div class="feed-side">
         <HeroStats :best="overview.bestHeroes" :favorites="overview.favoriteHeroes" :min-games="overview.bestHeroesMinGames" layout="rings" class="feed-heroes" />
         <RecordTiles :records="overview.records" />
@@ -61,8 +62,22 @@ function jump(index) {
 
 @media (min-width: 1100px) {
   .feed-body {
+    grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr) 22.5rem;
     align-items: start;
+  }
+
+  /* Phones show this first; here it heads the side column. */
+  .feed-top {
+    grid-area: 1 / 2;
+  }
+
+  .feed-main {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .feed-side {
+    grid-column: 2;
   }
 }
 </style>

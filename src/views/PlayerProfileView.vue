@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { RefreshCw, UserRound } from '@lucide/vue'
 import VariantSwitcher from '../components/VariantSwitcher.vue'
+import LearningCard from '../components/profile/LearningCard.vue'
 import ProfileMessage from '../components/profile/ProfileMessage.vue'
 import ProfileSkeleton from '../components/profile/ProfileSkeleton.vue'
 import ProfileCard from '../components/profile/variants/ProfileCard.vue'
@@ -12,6 +13,7 @@ import { useLearnPath } from '../composables/useLearnPath.js'
 import { useSession } from '../composables/useSession.js'
 import { useVariant } from '../composables/useVariant.js'
 import { api } from '../lib/api.js'
+import { toLearnPath } from '../lib/learn.js'
 
 const VARIANTS = [
   { key: 'a', name: 'Match feed', component: ProfileFeed },
@@ -24,6 +26,7 @@ const { user, signOut } = useSession()
 const { forget } = useLearnPath()
 const { variant, index, cycle } = useVariant('profile', VARIANTS)
 const overview = ref(null)
+const learnings = ref([])
 const failure = ref(null)
 const isOwnProfile = computed(() => user.value?.accountId === route.params.id)
 let controller
@@ -38,12 +41,22 @@ function signInAgain() {
   router.push('/learn')
 }
 
+/** The profile is complete without these, so a failure only leaves the card out. */
+async function loadLearnings(id, request) {
+  try {
+    const result = await api.learnings(id, request.signal)
+    if (controller === request) learnings.value = result.map(toLearnPath)
+  } catch { /* See above. */ }
+}
+
 async function load(id) {
   controller?.abort()
   const request = new AbortController()
   controller = request
   overview.value = null
+  learnings.value = []
   failure.value = null
+  loadLearnings(id, request)
   try {
     const result = await api.playerOverview(id, request.signal)
     if (controller === request) overview.value = result
@@ -71,9 +84,12 @@ onBeforeUnmount(() => {
       <ProfileMessage v-else-if="failure" role="alert" :icon="RefreshCw" title="Couldn’t load this profile" text="Something went wrong on our side.">
         <button type="button" class="primary-button min-h-12" @click="load(route.params.id)">Try again</button>
       </ProfileMessage>
-      <component :is="variant.component" v-else-if="overview" :overview="overview" :lifetime="lifetime" />
+      <component :is="variant.component" v-else-if="overview" :overview="overview" :lifetime="lifetime">
+        <LearningCard v-if="learnings.length" :paths="learnings" :own="isOwnProfile" />
+      </component>
       <ProfileSkeleton v-else :variant="variant.key" />
     </div>
+
     <VariantSwitcher v-if="!failure" :name="variant.name" :position="index + 1" :total="VARIANTS.length" @cycle="cycle" />
   </main>
 </template>

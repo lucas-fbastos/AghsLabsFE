@@ -24,6 +24,7 @@ function jump(index) {
     <ProfileHeader :player="overview.player" :lifetime="lifetime" compact />
     <MomentumRun v-if="overview.matches.length" class="mt-2.5" :matches="overview.matches" :form="overview.recentForm" :streak="overview.currentStreak" :selected="selected" @select="jump" />
     <div class="momentum-body">
+      <div v-if="$slots.default" class="momentum-top"><slot /></div>
       <div class="momentum-main">
         <MatchList ref="list" :matches="overview.matches" layout="rail" />
         <AverageTiles :averages="overview.averages" :window-matches="overview.windowMatches" />
@@ -60,8 +61,22 @@ function jump(index) {
 
 @media (min-width: 1100px) {
   .momentum-body {
+    grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: start;
+  }
+
+  /* Phones show this first; here it heads the side column. */
+  .momentum-top {
+    grid-area: 1 / 2;
+  }
+
+  .momentum-main {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .momentum-side {
+    grid-column: 2;
   }
 }
 </style>
