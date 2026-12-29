@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { RefreshCw, UserRound } from '@lucide/vue'
-import VariantSwitcher from '../components/VariantSwitcher.vue'
 import LearningCard from '../components/profile/LearningCard.vue'
 import ProfileMessage from '../components/profile/ProfileMessage.vue'
 import ProfileSkeleton from '../components/profile/ProfileSkeleton.vue'
@@ -11,20 +10,20 @@ import ProfileFeed from '../components/profile/variants/ProfileFeed.vue'
 import ProfileMomentum from '../components/profile/variants/ProfileMomentum.vue'
 import { useLearnPath } from '../composables/useLearnPath.js'
 import { useSession } from '../composables/useSession.js'
-import { useVariant } from '../composables/useVariant.js'
 import { api } from '../lib/api.js'
 import { toLearnPath } from '../lib/learn.js'
 
+/** Every player sees the first design. The others are kept to let players choose one later. */
 const VARIANTS = [
   { key: 'a', name: 'Match feed', component: ProfileFeed },
   { key: 'b', name: 'Player card', component: ProfileCard },
   { key: 'c', name: 'Momentum', component: ProfileMomentum },
 ]
+const variant = VARIANTS[0]
 const route = useRoute()
 const router = useRouter()
 const { user, signOut } = useSession()
 const { forget } = useLearnPath()
-const { variant, index, cycle } = useVariant('profile', VARIANTS)
 const overview = ref(null)
 const learnings = ref([])
 const failure = ref(null)
@@ -73,7 +72,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="subtle-grid min-h-screen overflow-x-clip pt-23 pb-28 sm:pt-29">
+  <main class="subtle-grid min-h-screen overflow-x-clip pt-23 pb-20 sm:pt-29">
     <div class="site-container max-w-7xl">
       <ProfileMessage v-if="failure === 'missing' && isOwnProfile" :icon="UserRound" title="We couldn’t find your account" text="Sign in again and pick your account from the search.">
         <button type="button" class="primary-button min-h-12" @click="signInAgain">Sign in again</button>
@@ -89,7 +88,5 @@ onBeforeUnmount(() => {
       </component>
       <ProfileSkeleton v-else :variant="variant.key" />
     </div>
-
-    <VariantSwitcher v-if="!failure" :name="variant.name" :position="index + 1" :total="VARIANTS.length" @cycle="cycle" />
   </main>
 </template>
