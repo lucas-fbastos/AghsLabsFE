@@ -26,7 +26,8 @@ const entries = computed(() => props.paths.map(path => ({
 <template>
   <section class="min-w-0" aria-label="Learning">
     <SectionTitle :icon="GraduationCap" title="Learning" />
-    <ul class="reel foils" :class="entries.length === 1 && 'foils-single'">
+    <!-- Without links inside, the list itself takes focus, so the keyboard can scroll it. -->
+    <ul class="reel foils" :class="entries.length > 1 && 'foils-scroll'" :tabindex="entries.length > 1 && !own ? 0 : undefined">
       <li v-for="entry in entries" :key="entry.id">
         <component :is="entry.tag" v-bind="entry.link" class="foil-link">
           <FoilCard>
@@ -44,23 +45,24 @@ const entries = computed(() => props.paths.map(path => ({
 
 <style scoped>
 .foils {
-  display: flex;
+  display: grid;
   gap: .75rem;
   /* Room for the focus ring, which scrolling would cut off. */
   margin: -.3rem;
-  padding: .3rem .3rem .7rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
+  padding: .3rem;
+}
+
+/* Shows the first card and the top of the next one, so it is clear that there is more. */
+.foils-scroll {
+  max-height: 18.5rem;
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  scroll-padding: .3rem;
 }
 
 .foils > li {
   display: grid;
-  flex: 0 0 min(72%, 15rem);
-  scroll-snap-align: center;
-}
-
-.foils-single > li {
-  flex: 1 1 100%;
+  scroll-snap-align: start;
 }
 
 .foil-link {
@@ -68,6 +70,7 @@ const entries = computed(() => props.paths.map(path => ({
   border-radius: .4rem 1.4rem;
 }
 
+.foils:focus-visible,
 .foil-link:focus-visible {
   outline: 2px solid var(--accent-bright);
   outline-offset: 2px;
