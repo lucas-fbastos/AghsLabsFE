@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { ArrowRight, Coins, TrendingUp, Wheat } from '@lucide/vue'
+import { ArrowRight, ChevronRight, Coins, TrendingUp, Wheat } from '@lucide/vue'
 import KdaScore from '../../profile/KdaScore.vue'
 import PlayerAvatar from '../../profile/PlayerAvatar.vue'
 import PlayerMeta from '../../profile/PlayerMeta.vue'
@@ -11,11 +11,17 @@ import { displayName, formatDuration, shortDate } from '../../../lib/dota.js'
 import { winKey } from '../../../lib/learn.js'
 import { heroName, matchLabel, whole } from '../../../lib/profile.js'
 
-const props = defineProps({ wins: { type: Array, required: true } })
+const props = defineProps({
+  wins: { type: Array, required: true },
+  /** `{ text, label }` for a win that can be compared; without a label it only opens the match. */
+  actionFor: { type: Function, required: true },
+})
+defineEmits(['select'])
 const selected = ref(0)
 watch(() => props.wins, () => { selected.value = 0 })
 
 const win = computed(() => props.wins[selected.value] || props.wins[0])
+const action = computed(() => props.actionFor(win.value))
 const stats = computed(() => [
   { icon: Coins, label: 'GPM', value: win.value.match.goldPerMinute },
   { icon: TrendingUp, label: 'XPM', value: win.value.match.xpPerMinute },
@@ -44,9 +50,14 @@ const stats = computed(() => [
           <div v-if="stats.length" class="spotlight-stats">
             <StatIcon v-for="stat in stats" :key="stat.label" :icon="stat.icon" :label="stat.label" :value="whole(stat.value)" />
           </div>
-          <RouterLink :to="`/matches/${win.match.matchId}`" class="primary-button mt-5" :aria-label="matchLabel(win.match)">
-            <span class="font-bold">Study this match</span><ArrowRight :size="18" aria-hidden="true" />
-          </RouterLink>
+          <div class="mt-5 flex flex-wrap gap-2.5">
+            <button v-if="action.label" type="button" class="primary-button" :aria-label="action.label" aria-haspopup="dialog" @click="$emit('select', win)">
+              <span class="font-bold">{{ action.text }}</span><ChevronRight :size="18" aria-hidden="true" />
+            </button>
+            <RouterLink :to="`/matches/${win.match.matchId}`" :class="action.label ? 'ghost-button' : 'primary-button'" :aria-label="matchLabel(win.match)">
+              <span class="font-bold">{{ action.label ? 'Study this match' : action.text }}</span><ArrowRight :size="18" aria-hidden="true" />
+            </RouterLink>
+          </div>
         </div>
       </div>
     </FoilCard>

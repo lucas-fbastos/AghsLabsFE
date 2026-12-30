@@ -1,7 +1,8 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useInView } from 'motion-v'
-import { Clock, Coins, TrendingUp, Wheat } from '@lucide/vue'
+import { ChevronRight, Clock, Coins, TrendingUp, Wheat } from '@lucide/vue'
 import HeroFrame from '../ui/HeroFrame.vue'
 import StatIcon from '../ui/StatIcon.vue'
 import KdaScore from './KdaScore.vue'
@@ -13,8 +14,14 @@ import { heroName, matchLabel, resultOf, whole } from '../../lib/profile.js'
 const props = defineProps({
   match: { type: Object, required: true },
   featured: { type: Boolean, default: false },
+  /** `{ text, label }` shows `text` and turns the card into a button that emits `select`. Without a label it still opens the match. */
+  action: { type: Object, default: null },
 })
+defineEmits(['select'])
 const seen = useInView(useTemplateRef('card'), { once: true })
+const root = computed(() => props.action?.label
+  ? { tag: 'button', attrs: { type: 'button', 'aria-label': props.action.label, 'aria-haspopup': 'dialog' } }
+  : { tag: RouterLink, attrs: { to: `/matches/${props.match.matchId}`, 'aria-label': matchLabel(props.match) } })
 const result = computed(() => resultOf(props.match.result))
 const stats = computed(() => [
   { icon: Coins, label: 'GPM', value: props.match.goldPerMinute },
@@ -25,11 +32,12 @@ const stats = computed(() => [
 
 <template>
   <div ref="card" class="h-full">
-    <RouterLink
-      :to="`/matches/${match.matchId}`"
+    <component
+      :is="root.tag"
+      v-bind="root.attrs"
       class="match-card v-panel"
-      :class="[result.class, { 'match-card-featured': featured, 'match-card-unseen': !seen }]"
-      :aria-label="matchLabel(match)"
+      :class="[result.class, { 'match-card-featured': featured, 'match-card-unseen': !seen, 'match-card-action': action }]"
+      @click="action?.label && $emit('select')"
     >
       <HeroFrame :hero="match.hero" class="match-card-frame" />
       <p class="flex items-center gap-1.5 text-[.8rem] font-bold text-[var(--result)]"><ResultMark :result="match.result" />{{ result.word }}</p>
@@ -46,7 +54,8 @@ const stats = computed(() => [
       <div v-if="featured && stats.length" class="match-card-stats">
         <StatIcon v-for="stat in stats" :key="stat.label" :icon="stat.icon" :label="stat.label" :value="whole(stat.value)" />
       </div>
-    </RouterLink>
+      <span v-if="action" class="match-card-cta">{{ action.text }}<ChevronRight :size="16" aria-hidden="true" /></span>
+    </component>
   </div>
 </template>
 
@@ -61,6 +70,29 @@ const stats = computed(() => [
   isolation: isolate;
   border-radius: 1.1rem .3rem 1.1rem .3rem;
   transition: border-color .2s, transform .2s;
+}
+
+/* A column, because a button would centre its content vertically. */
+.match-card-action {
+  display: flex;
+  width: 100%;
+  min-height: 10.75rem;
+  flex-direction: column;
+  padding-bottom: 2.6rem;
+  text-align: left;
+}
+
+.match-card-cta {
+  position: absolute;
+  bottom: .75rem;
+  left: .9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--accent-bright);
+  font-size: .875rem;
+  font-weight: 700;
+  text-shadow: 0 1px 6px #0f0e15;
 }
 
 .match-card:focus-visible {
@@ -152,10 +184,27 @@ const stats = computed(() => [
   font-size: .7rem;
 }
 
+/* The dark band behind the stats continues below the action. */
+@media (max-width: 639.98px) {
+  .match-card-action .match-card-stats {
+    margin-bottom: -2.6rem;
+    padding-bottom: 2.6rem;
+  }
+}
+
 @media (min-width: 640px) {
   .match-card-featured {
     min-height: 17rem;
     padding: 1.2rem 1.4rem;
+  }
+
+  .match-card-featured.match-card-action {
+    padding-bottom: 3.2rem;
+  }
+
+  .match-card-featured .match-card-cta {
+    bottom: 1.1rem;
+    left: 1.4rem;
   }
 
   .match-card-featured .match-card-frame {

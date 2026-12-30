@@ -1,5 +1,7 @@
 <script setup>
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { ChevronRight } from '@lucide/vue'
 import HeroFrame from '../ui/HeroFrame.vue'
 import KdaScore from './KdaScore.vue'
 import ResultMark from './ResultMark.vue'
@@ -12,7 +14,13 @@ const props = defineProps({
   showMark: { type: Boolean, default: true },
   /** Adds GPM, XPM and last hits once the row's container is wide enough. */
   showFarm: { type: Boolean, default: false },
+  /** With a `label`, the row becomes a button that emits `select` instead of a link to the match. */
+  action: { type: Object, default: null },
 })
+defineEmits(['select'])
+const root = computed(() => props.action?.label
+  ? { tag: 'button', attrs: { type: 'button', 'aria-label': props.action.label, 'aria-haspopup': 'dialog' } }
+  : { tag: RouterLink, attrs: { to: `/matches/${props.match.matchId}`, 'aria-label': matchLabel(props.match) } })
 const farm = computed(() => [
   { label: 'GPM', value: props.match.goldPerMinute },
   { label: 'XPM', value: props.match.xpPerMinute },
@@ -22,7 +30,13 @@ const details = computed(() => [shortDate(props.match.startTime), modeName(props
 </script>
 
 <template>
-  <RouterLink :to="`/matches/${match.matchId}`" class="match-row" :class="[resultOf(match.result).class, { 'match-row-farm': showFarm }]" :aria-label="matchLabel(match)">
+  <component
+    :is="root.tag"
+    v-bind="root.attrs"
+    class="match-row"
+    :class="[resultOf(match.result).class, { 'match-row-farm': showFarm, 'match-row-action': action }]"
+    @click="action?.label && $emit('select')"
+  >
     <HeroFrame :hero="match.hero" />
     <div class="min-w-0">
       <div class="flex min-w-0 items-center gap-1.5">
@@ -44,7 +58,8 @@ const details = computed(() => [shortDate(props.match.startTime), modeName(props
       <KdaScore :match="match" class="match-row-score" />
       <p class="text-xs text-[#aab4b1] tabular-nums">{{ formatDuration(match.durationSeconds) }}</p>
     </div>
-  </RouterLink>
+    <ChevronRight v-if="action" :size="18" class="match-row-chevron" aria-hidden="true" />
+  </component>
 </template>
 
 <style scoped>
@@ -58,6 +73,20 @@ const details = computed(() => [shortDate(props.match.startTime), modeName(props
   min-height: 4.75rem;
   padding: .35rem var(--row-end, .8rem) .35rem .5rem;
   transition: background-color .2s, border-color .2s;
+}
+
+.match-row-action {
+  width: 100%;
+  padding-right: 2.2rem;
+  text-align: left;
+}
+
+.match-row-chevron {
+  position: absolute;
+  top: 50%;
+  right: .6rem;
+  color: var(--accent-bright);
+  translate: 0 -50%;
 }
 
 .match-row .hero-frame {
@@ -101,6 +130,10 @@ const details = computed(() => [shortDate(props.match.startTime), modeName(props
     grid-template-columns: 6rem minmax(0, 1.5fr) repeat(3, 4.6rem) 8rem;
     gap: 1rem;
     padding-right: 1.1rem;
+  }
+
+  .match-row-farm.match-row-action {
+    padding-right: 2.4rem;
   }
 
   .match-row-farm .match-row-stat {

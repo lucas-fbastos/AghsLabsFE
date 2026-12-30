@@ -4,7 +4,12 @@ import PlayerAvatar from '../../profile/PlayerAvatar.vue'
 import { displayName } from '../../../lib/dota.js'
 import { winKey } from '../../../lib/learn.js'
 
-defineProps({ wins: { type: Array, required: true } })
+defineProps({
+  wins: { type: Array, required: true },
+  /** What picking a win does, see `MatchRow`. */
+  actionFor: { type: Function, required: true },
+})
+defineEmits(['select'])
 </script>
 
 <template>
@@ -17,7 +22,7 @@ defineProps({ wins: { type: Array, required: true } })
           <span v-if="win.player.teamName" class="block truncate text-xs text-[#aab4b1]">{{ win.player.teamName }}</span>
         </span>
       </RouterLink>
-      <div class="board-match"><MatchRow :match="win.match" :show-mark="false" show-farm /></div>
+      <div class="board-match"><MatchRow :match="win.match" :show-mark="false" show-farm :action="actionFor(win)" @select="$emit('select', win)" /></div>
     </li>
   </ol>
 </template>

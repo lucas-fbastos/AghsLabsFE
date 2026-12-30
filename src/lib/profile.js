@@ -12,6 +12,7 @@ export const resultOf = result => RESULTS[result] || NO_RESULT
 export const heroName = hero => hero?.localizedName || 'Unknown hero'
 export const percent = rate => `${Math.round(rate * 100)}%`
 export const whole = value => Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value)
+export const wholeOrDash = value => value == null ? '—' : whole(value)
 export const oneDecimal = value => value.toFixed(1)
 export const upToTwoDecimals = value => Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value)
 export const gamesText = games => `${games} ${games === 1 ? 'game' : 'games'}`
@@ -35,6 +36,12 @@ export function deltaOf(change) {
   if (points === '0.0') return { text: 'same as lifetime', direction: null }
   return { text: `${points} pts vs lifetime`, direction: change > 0 ? 'up' : 'down' }
 }
+
+export const FARM_STATS = [
+  { key: 'goldPerMinute', label: 'GPM' },
+  { key: 'xpPerMinute', label: 'XPM' },
+  { key: 'lastHits', label: 'Last hits' },
+]
 
 export const kdaText = ({ kills, deaths, assists }) => [kills, deaths, assists].map(value => value ?? '—').join('/')
 

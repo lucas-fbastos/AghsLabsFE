@@ -55,6 +55,12 @@ html {
     scroll-behavior: smooth;
 }
 
+/* The page behind an open dialog stays put, and keeps the room of its scrollbar. */
+html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+}
+
 body {
     margin: 0;
     min-width: 320px;

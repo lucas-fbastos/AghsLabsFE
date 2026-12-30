@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
 import { Plus } from '@lucide/vue'
 import HeroArt from '../ui/HeroArt.vue'
 import { describePath } from '../../lib/learn.js'
@@ -11,10 +11,17 @@ const props = defineProps({
 })
 defineEmits(['select', 'add'])
 const tabs = computed(() => props.paths.map(path => ({ id: path.learningId, ...describePath(path) })))
+
+// On phones the tabs scroll sideways, so the selected one can start out of view.
+const strip = useTemplateRef('strip')
+onMounted(() => {
+  const tab = strip.value.querySelector('[aria-pressed="true"]')
+  if (tab) strip.value.scrollLeft = tab.offsetLeft - strip.value.offsetLeft - 4
+})
 </script>
 
 <template>
-  <div class="mb-8 flex flex-wrap gap-2.5" role="group" aria-label="Your learn paths">
+  <div ref="strip" class="path-tabs reel" role="group" aria-label="Your learn paths">
     <button v-for="tab in tabs" :key="tab.id" type="button" class="path-tab" :aria-pressed="tab.id === selected" @click="$emit('select', tab.id)">
       <span class="path-tab-art" aria-hidden="true"><HeroArt :hero="tab.hero" /></span>
       <span class="truncate text-sm font-bold">{{ tab.name }}</span>
@@ -26,8 +33,25 @@ const tabs = computed(() => props.paths.map(path => ({ id: path.learningId, ...d
 </template>
 
 <style scoped>
+/* The padding leaves room for focus outlines, which scrolling would cut off. */
+.path-tabs {
+  display: flex;
+  gap: .625rem;
+  margin: -4px -4px calc(.9rem - 4px);
+  padding: 4px;
+  overflow-x: auto;
+}
+
+@media (min-width: 640px) {
+  .path-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+
 .path-tab {
   display: flex;
+  flex: none;
   max-width: 100%;
   min-height: 2.75rem;
   align-items: center;

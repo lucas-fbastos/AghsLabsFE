@@ -17,7 +17,7 @@ Open `http://localhost:5173`. The dev server proxies `/api` requests to `http://
 ## Available pages
 
 - **Home:** the Learn banner, then search by numeric match ID.
-- **Learn:** `/learn` lets a player choose a role or hero to learn, or take a short quiz that suggests a role. Sign-in is a stub (`src/composables/useSession.js`): it stores the chosen account in local storage and verifies nothing. Steam sign-in will replace it. Every component except the hero picker has three designs with a button to switch between them.
+- **Learn:** `/learn` lets a player choose a role or hero to learn, or take a short quiz that suggests a role. It then shows recent wins by pros: picking one lists the player's own matches with that hero, and picking one of those opens `/players/compare/{player}/{pro}` with only that pair, named in the query. Sign-in is a stub (`src/composables/useSession.js`): it stores the chosen account in local storage and verifies nothing. Steam sign-in will replace it. Every component except the hero picker has three designs with a button to switch between them.
 - **Match dashboard:** `/matches/details/{matchId}` with the winner highlighted first, score, duration, game mode, both teams, hero portraits, final item builds, and a ranked section for items repeated across the match. MVP ranking is a frontend estimate based on kills, assists, deaths, and hero damage.
 - **Heroes:** `/heroes` with name and primary attribute filters.
 - **Pro players & accounts:** lookup by `/player/{playerId}` with `/matches/{playerId}/recent` and `/matches/{playerId}/winLose`. The backend has no pro-player directory route.

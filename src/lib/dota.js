@@ -48,6 +48,12 @@ export function heroCropUrl(path) {
     : ''
 }
 
+/** Our own copy of the minimap icon. The path may end in a bare "?". */
+export function heroIconUrl(hero) {
+  const slug = hero?.image?.match(/\/heroes\/([a-z_]+)\.png/)?.[1]
+  return slug ? `/images/hero-icons/${slug}.png` : ''
+}
+
 export const itemIconUrl = key => key ? `${CDN}/apps/dota2/images/dota_react/items/${key}.png` : ''
 
 export const ATTRIBUTES = [
