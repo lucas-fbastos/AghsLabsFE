@@ -123,3 +123,30 @@ export function clock(value) {
 }
 
 export const signed = (value, format = compact) => value == null ? '—' : `${value > 0 ? '+' : ''}${format(value)}`
+
+/** The comparison page for one pair of matches. Each side is `{ accountId, match }`; `learning` is the path to go back to. */
+export const chosenPairLink = (left, right, learning) => ({
+  path: `/players/compare/${left.accountId}/${right.accountId}`,
+  query: {
+    leftMatch: left.match.matchId,
+    leftSlot: left.match.playerSlot,
+    rightMatch: right.match.matchId,
+    rightSlot: right.match.playerSlot,
+    learning,
+  },
+})
+
+/** The pair in such an address, or null when any part is missing or invalid. */
+export function chosenPairFrom(query) {
+  const read = (key, min, max) => {
+    const value = /^\d+$/.test(query[key]) ? Number(query[key]) : NaN
+    return value >= min && value <= max ? value : null
+  }
+  const pair = {
+    leftMatchId: read('leftMatch', 1, Number.MAX_SAFE_INTEGER),
+    leftSlot: read('leftSlot', 0, 255),
+    rightMatchId: read('rightMatch', 1, Number.MAX_SAFE_INTEGER),
+    rightSlot: read('rightSlot', 0, 255),
+  }
+  return Object.values(pair).includes(null) ? null : pair
+}

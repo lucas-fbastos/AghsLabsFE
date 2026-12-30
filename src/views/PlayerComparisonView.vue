@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ArrowLeft, RefreshCw, Scale } from '@lucide/vue'
 import { api } from '../lib/api.js'
-import { overviewNotes } from '../lib/comparison.js'
+import { chosenPairFrom, overviewNotes } from '../lib/comparison.js'
 import { useMatchParse } from '../composables/useMatchParse.js'
 import MatchPairCard from '../components/MatchPairCard.vue'
 import ComparisonHeader from '../components/comparison/ComparisonHeader.vue'
@@ -26,6 +26,12 @@ const leftId = computed(() => String(route.params.leftId || ''))
 const rightId = computed(() => String(route.params.rightId || ''))
 const leftName = computed(() => overview.value?.leftPlayer?.personaName || 'Player one')
 const rightName = computed(() => overview.value?.rightPlayer?.personaName || 'Player two')
+/** Set when the address names one match of each player; the page then shows only that pair. */
+const chosen = computed(() => chosenPairFrom(route.query))
+const learnLink = computed(() => ({
+  path: '/learn',
+  query: /^\d+$/.test(route.query.learning) ? { learning: route.query.learning } : {},
+}))
 const playersLink = computed(() => overview.value && !overview.value.rightPlayer?.pro
   ? '/players?opponent=friend'
   : '/players')
@@ -37,6 +43,10 @@ const noPairsMessage = computed(() => {
   return names.length
     ? `No usable recent matches were found for ${names.join(' or ')}. Their match data may be private, or they may not have played recently.`
     : 'The players have recent activity, but the current candidate window did not produce a complete comparison pair.'
+})
+const pairsTitle = computed(() => {
+  if (!chosen.value) return 'Closest matches'
+  return overview.value?.rightPlayer?.pro ? 'Your match and the pro’s' : 'Chosen matches'
 })
 const pairs = computed(() => overview.value?.pairs || [])
 const pairKey = pair => `${pair.left?.matchId}:${pair.left?.playerSlot}-${pair.right?.matchId}:${pair.right?.playerSlot}`
@@ -71,15 +81,37 @@ async function loadOverview() {
   }
 
   try {
-    overview.value = await api.playerComparison(leftId.value, rightId.value, {
-      candidateLimit: 30,
-      pairLimit: 10,
-    }, requestController.signal)
+    if (chosen.value) await loadChosenPair(chosen.value, requestController.signal)
+    else {
+      overview.value = await api.playerComparison(leftId.value, rightId.value, {
+        candidateLimit: 30,
+        pairLimit: 10,
+      }, requestController.signal)
+    }
   } catch (err) {
     if (err.name !== 'AbortError') error.value = err.message
   } finally {
     if (!requestController.signal.aborted) loading.value = false
   }
+}
+
+/** Builds the same overview from the pair alone, opened and with its details in place. */
+async function loadChosenPair(ids, signal) {
+  const [profiles, details, heroes] = await Promise.all([
+    api.comparisonProfiles(leftId.value, rightId.value, signal),
+    api.matchComparison({ leftPlayerId: leftId.value, rightPlayerId: rightId.value, ...ids }, signal),
+    // Only for the names and pictures, so the comparison works without them.
+    api.heroes(signal).catch(() => []),
+  ])
+  const side = (summary) => {
+    const hero = heroes.find(({ id }) => id === summary.heroId)
+    return { ...summary, heroName: hero?.localizedName, heroImage: hero?.image }
+  }
+  const pair = { left: side(details.left), right: side(details.right), deepComparisonAvailable: details.deepComparisonAvailable }
+  const key = pairKey(pair)
+  detailStates.set(key, reactive({ loading: false, error: '', data: details, stale: false }))
+  if (pair.deepComparisonAvailable) expandedKey.value = key
+  overview.value = { leftPlayer: profiles.left, rightPlayer: profiles.right, pairs: [pair] }
 }
 
 async function loadDetails(pair, force = false) {
@@ -143,7 +175,7 @@ function togglePair(pair) {
   loadDetails(pair)
 }
 
-watch([leftId, rightId], loadOverview, { immediate: true })
+watch([leftId, rightId, () => JSON.stringify(chosen.value)], loadOverview, { immediate: true })
 
 onBeforeUnmount(() => {
   overviewController?.abort()
@@ -154,8 +186,8 @@ onBeforeUnmount(() => {
 <template>
   <main class="comparison-page subtle-grid min-h-screen overflow-x-clip pt-29 pb-20">
     <div class="site-container max-w-7xl">
-      <RouterLink :to="playersLink" class="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-[#58a6ff] hover:text-[#9cc8ff]">
-        <ArrowLeft :size="15" aria-hidden="true" /> Change players
+      <RouterLink :to="chosen ? learnLink : playersLink" class="mb-5 inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-[#58a6ff] hover:text-[#9cc8ff]">
+        <ArrowLeft :size="15" aria-hidden="true" /> {{ chosen ? 'Back to learning' : 'Change players' }}
       </RouterLink>
 
       <div v-if="loading" class="grid min-h-[55vh] place-items-center" role="status">
@@ -171,7 +203,7 @@ onBeforeUnmount(() => {
         <p class="mt-4 text-sm leading-7 muted">{{ error }}</p>
         <div class="mt-7 flex flex-wrap justify-center gap-3">
           <button class="primary-button" type="button" @click="loadOverview"><RefreshCw :size="16" aria-hidden="true" /> Try again</button>
-          <RouterLink to="/players" class="ghost-button text-sm">Choose other players</RouterLink>
+          <RouterLink :to="chosen ? learnLink : '/players'" class="ghost-button text-sm">{{ chosen ? 'Back to learning' : 'Choose other players' }}</RouterLink>
         </div>
       </div>
 
@@ -179,7 +211,7 @@ onBeforeUnmount(() => {
         <ComparisonHeader :left="overview.leftPlayer" :right="overview.rightPlayer" />
         <PartialDataChip class="mt-4" :notes="notes" label="Notes" />
 
-        <section class="mt-10" aria-labelledby="hero-pools-title">
+        <section v-if="!chosen" class="mt-10" aria-labelledby="hero-pools-title">
           <h2 id="hero-pools-title" class="display-font mb-4 text-2xl sm:text-3xl">Recent heroes</h2>
           <div class="grid items-start gap-3 lg:grid-cols-2">
             <HeroPoolStrip :name="leftName" side="left" :aggregates="overview.leftHeroAggregates" />
@@ -188,7 +220,7 @@ onBeforeUnmount(() => {
         </section>
 
         <section class="mt-10" aria-labelledby="paired-matches-title">
-          <h2 id="paired-matches-title" class="display-font mb-4 text-2xl sm:text-3xl">Closest matches</h2>
+          <h2 id="paired-matches-title" class="display-font mb-4 text-2xl sm:text-3xl">{{ pairsTitle }}</h2>
           <div v-if="pairs.length" class="grid gap-4">
             <MatchPairCard
               v-for="pair in pairs"
@@ -209,6 +241,7 @@ onBeforeUnmount(() => {
                 <PairDetails v-else-if="detailState(pair).data" :comparison="detailState(pair).data" :left-name="leftName" :right-name="rightName" :parse-jobs="parseJobs" @request-parse="requestParse" />
               </template>
             </MatchPairCard>
+            <RouterLink v-if="chosen" :to="route.path" class="ghost-button justify-self-start text-sm font-bold">Compare all recent matches</RouterLink>
           </div>
           <div v-else class="v-panel p-10 text-center">
             <Scale :size="28" class="mx-auto text-[#58a6ff]" aria-hidden="true" />

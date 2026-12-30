@@ -60,6 +60,8 @@ export const api = {
   removeLearning: (accountId, learningId) => request(`/player/${accountId}/learnings/${learningId}`, { method: 'DELETE' }),
   /** Pass either `position` (1 to 5) or `heroId`. */
   learnProMatches: ({ position, heroId }, signal) => get(withQuery('/learn/pro-matches', { position, heroId }), signal),
+  /** The player's own matches with a hero: `{ patch, olderPatch, matches }`. */
+  learnPlayerMatches: (accountId, heroId, signal) => get(withQuery(`/learn/players/${accountId}/matches`, { heroId }), signal),
   player: (id, signal) => get(`/player/${id}`, signal, 'We could not find this profile 😢'),
   playerSearch: (query, kind = 'any', signal) => get(
     withQuery('/players/search', { q: query, kind }),
@@ -72,6 +74,12 @@ export const api = {
       candidateLimit: options.candidateLimit ?? 30,
       pairLimit: options.pairLimit ?? 10,
     }),
+    signal,
+    'We could not find one of these profiles 😢',
+  ),
+  /** Only the two players, `{ left, right }`, without their matches. */
+  comparisonProfiles: (leftId, rightId, signal) => get(
+    `/compare/players/${leftId}/${rightId}/profiles`,
     signal,
     'We could not find one of these profiles 😢',
   ),
