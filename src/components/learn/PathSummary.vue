@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import VariantSwitcher from '../VariantSwitcher.vue'
 import ProWins from './ProWins.vue'
+import ProWinsExplorer from './ProWinsExplorer.vue'
 import SummaryBand from './summary/SummaryBand.vue'
 import SummaryStrip from './summary/SummaryStrip.vue'
 import SummaryTitle from './summary/SummaryTitle.vue'
@@ -32,5 +33,7 @@ const choice = computed(() => describePath(props.path))
     <ProWins :path="path" :name="choice.name">
       <VariantSwitcher label="Summary" :name="variant.name" :position="index + 1" :total="DESIGNS.length" @cycle="cycle" />
     </ProWins>
+    <!-- Each path starts its own search. -->
+    <ProWinsExplorer :key="path.learningId" :path="path" :name="choice.name" />
   </div>
 </template>
