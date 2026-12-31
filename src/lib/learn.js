@@ -1,9 +1,13 @@
 import { displayName } from './dota.js'
 import { heroName, kdaText } from './profile.js'
 
-const hero = (localizedName, slug) => ({ localizedName, image: `/apps/dota2/images/dota_react/heroes/${slug}.png` })
+/** `face` is how far from the left the face is in the hero's cutout, in percent. */
+const hero = (localizedName, slug, face) => ({ localizedName, image: `/apps/dota2/images/dota_react/heroes/${slug}.png`, face })
 
-/** In position order, 1 to 5. The first hero is the face of the role. `code` is its name in the API. */
+/**
+ * In position order, 1 to 5. The first of `heroes` is the face of the role, and `lineup`
+ * are the three that stand for it on big screens. `code` is its name in the API.
+ */
 export const ROLES = [
   {
     key: 'carry',
@@ -12,6 +16,7 @@ export const ROLES = [
     label: 'Hard Carry',
     summary: 'Weak early, unstoppable late. Farm the safe lane, then win fights and take objectives.',
     items: ['Battle Fury', 'Black King Bar', 'Satanic'],
+    lineup: [hero('Juggernaut', 'juggernaut', 55), hero('Phantom Assassin', 'phantom_assassin', 68), hero('Drow Ranger', 'drow_ranger', 52)],
     heroes: [hero('Juggernaut', 'juggernaut'), hero('Phantom Assassin', 'phantom_assassin'), hero('Luna', 'luna'), hero('Drow Ranger', 'drow_ranger')],
   },
   {
@@ -21,6 +26,7 @@ export const ROLES = [
     label: 'Mid',
     summary: 'Win the 1v1 lane, level up fastest, and turn your ultimate into early kills across the map.',
     items: ['Witch Blade', 'Orchid Malevolence', 'Kaya'],
+    lineup: [hero('Queen of Pain', 'queenofpain', 49), hero('Void Spirit', 'void_spirit', 45), hero('Invoker', 'invoker', 53)],
     heroes: [hero('Queen of Pain', 'queenofpain'), hero('Storm Spirit', 'storm_spirit'), hero('Ember Spirit', 'ember_spirit'), hero('Puck', 'puck')],
   },
   {
@@ -30,6 +36,7 @@ export const ROLES = [
     label: 'Offlaner',
     summary: 'Pressure the enemy carry, then stand in front of your team and start the fights.',
     items: ['Blade Mail', 'Vanguard', 'Blink Dagger'],
+    lineup: [hero('Axe', 'axe', 50), hero('Centaur Warrunner', 'centaur', 45), hero('Magnus', 'magnataur', 66)],
     heroes: [hero('Axe', 'axe'), hero('Centaur Warrunner', 'centaur'), hero('Beastmaster', 'beastmaster'), hero('Dark Seer', 'dark_seer')],
   },
   {
@@ -39,6 +46,7 @@ export const ROLES = [
     label: 'Support',
     summary: 'Make plays. Control your lane, then be the first to roam and set up kills.',
     items: ['Spirit Vessel', 'Drum of Endurance', "Eul's Scepter"],
+    lineup: [hero('Rubick', 'rubick', 55), hero('Mirana', 'mirana', 58), hero('Nyx Assassin', 'nyx_assassin', 35)],
     heroes: [hero('Lion', 'lion'), hero('Spirit Breaker', 'spirit_breaker'), hero('Hoodwink', 'hoodwink'), hero('Dark Willow', 'dark_willow')],
   },
   {
@@ -48,6 +56,7 @@ export const ROLES = [
     label: 'Dedicated Support',
     summary: 'Protect your carry, place the wards, and change fights with very little gold.',
     items: ['Force Staff', 'Glimmer Cape', 'Solar Crest'],
+    lineup: [hero('Shadow Demon', 'shadow_demon', 46), hero('Warlock', 'warlock', 61), hero('Lion', 'lion', 40)],
     heroes: [hero('Warlock', 'warlock'), hero('Silencer', 'silencer'), hero('Ancient Apparition', 'ancient_apparition'), hero('Undying', 'undying')],
   },
 ]
@@ -63,11 +72,11 @@ export const toLearningRequest = path => path.type === 'role'
   ? { type: 'ROLE', role: roleByKey(path.role).code }
   : { type: 'HERO', heroId: path.hero.id }
 
-/** What to show for a path: its name, what it is, and its hero art. */
+/** What to show for a path: its name, what it is, and its hero art. `lineup` is that hero, or three for a role. */
 export function describePath(path) {
-  if (path.type === 'hero') return { name: path.hero.localizedName, kind: 'Hero', hero: path.hero }
+  if (path.type === 'hero') return { name: path.hero.localizedName, kind: 'Hero', hero: path.hero, lineup: [path.hero] }
   const role = roleByKey(path.role)
-  return { name: role.label, kind: `Position ${role.position}`, hero: role.heroes[0] }
+  return { name: role.label, kind: `Position ${role.position}`, hero: role.heroes[0], lineup: role.lineup }
 }
 
 /** Teammates can win the same match, so its ID alone is not unique. */

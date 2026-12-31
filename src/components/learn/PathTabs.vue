@@ -8,6 +8,8 @@ import { describePath } from '../../lib/learn.js'
 const props = defineProps({
   paths: { type: Array, required: true },
   selected: { type: Number, required: true },
+  /** Shows all heroes of a role, so it does not look like the path of its first one. */
+  lineups: { type: Boolean, default: false },
 })
 defineEmits(['select', 'add'])
 const tabs = computed(() => props.paths.map(path => ({ id: path.learningId, ...describePath(path) })))
@@ -23,7 +25,9 @@ onMounted(() => {
 <template>
   <div ref="strip" class="path-tabs reel" role="group" aria-label="Your learn paths">
     <button v-for="tab in tabs" :key="tab.id" type="button" class="path-tab" :aria-pressed="tab.id === selected" @click="$emit('select', tab.id)">
-      <span class="path-tab-art" aria-hidden="true"><HeroArt :hero="tab.hero" /></span>
+      <span class="path-tab-arts" aria-hidden="true">
+        <span v-for="hero in lineups ? tab.lineup : [tab.hero]" :key="hero.image" class="path-tab-art"><HeroArt :hero="hero" /></span>
+      </span>
       <span class="truncate text-sm font-bold">{{ tab.name }}</span>
     </button>
     <button type="button" class="path-tab path-tab-add" @click="$emit('add')">
@@ -73,6 +77,16 @@ onMounted(() => {
 .path-tab:focus-visible {
   outline: 2px solid var(--accent-bright);
   outline-offset: 2px;
+}
+
+.path-tab-arts {
+  display: flex;
+  align-self: stretch;
+  flex: none;
+}
+
+.path-tab-art + .path-tab-art {
+  margin-left: -1.3rem;
 }
 
 .path-tab-art {

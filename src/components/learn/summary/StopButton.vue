@@ -15,9 +15,9 @@ defineProps({
 <style scoped>
 .stop {
   flex: none;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  padding: 0 .75rem;
+  min-height: 2.25rem;
+  padding: 0 .85rem;
+  border: 1px solid var(--accent-border);
   border-radius: .5rem;
   color: #d9c8df;
   transition: background-color .2s;
@@ -29,7 +29,14 @@ defineProps({
 
 .stop:focus-visible {
   outline: 2px solid var(--accent-bright);
-  outline-offset: -3px;
+  outline-offset: 2px;
+}
+
+/* Large enough to tap. */
+@media (pointer: coarse) {
+  .stop {
+    min-height: 2.75rem;
+  }
 }
 
 .stop:disabled {

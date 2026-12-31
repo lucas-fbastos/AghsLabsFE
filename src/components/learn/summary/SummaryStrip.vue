@@ -6,18 +6,20 @@ import StopButton from './StopButton.vue'
 defineProps({
   choice: { type: Object, required: true },
   busy: { type: Boolean, default: false },
+  /** Without a box and art, as the title of the stage behind it. */
+  stage: { type: Boolean, default: false },
 })
 defineEmits(['stop'])
 </script>
 
 <template>
-  <div class="strip">
-    <div class="strip-art" aria-hidden="true"><HeroArt :hero="choice.hero" /></div>
+  <div class="strip" :class="stage && 'strip-stage'">
+    <div v-if="!stage" class="strip-art" aria-hidden="true"><HeroArt :hero="choice.hero" /></div>
     <h1 class="min-w-0 flex-1 py-2">
-      <span class="block text-xs font-semibold text-[#d9c8df]">You’re learning{{ ' ' }}</span>
-      <span class="block text-[1.6rem] leading-none sm:text-[2.1rem]"><ShinyText>{{ choice.name }}</ShinyText></span>
+      <span class="strip-kicker block text-sm font-semibold text-[#d9c8df]">You’re learning{{ ' ' }}</span>
+      <span class="strip-name block text-[1.6rem] leading-none sm:text-[2.1rem]"><ShinyText>{{ choice.name }}</ShinyText></span>
     </h1>
-    <StopButton class="mr-1" :name="choice.name" :busy="busy" @click="$emit('stop')" />
+    <StopButton class="mr-3" :name="choice.name" :busy="busy" @click="$emit('stop')" />
   </div>
 </template>
 
@@ -56,5 +58,33 @@ defineEmits(['stop'])
   .strip-art {
     width: 9rem;
   }
+}
+
+.strip-stage {
+  min-height: 13rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+
+.strip-stage > h1 {
+  flex: none;
+}
+
+.strip-stage .strip-kicker {
+  margin-bottom: .25rem;
+  font-size: 1.35rem;
+}
+
+.strip-stage .strip-name {
+  font-size: 4rem;
+}
+
+.strip-stage > button {
+  margin-top: .5rem;
 }
 </style>
