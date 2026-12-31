@@ -3,6 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useInView } from 'motion-v'
 import { ChevronRight, Clock, Coins, TrendingUp, Wheat } from '@lucide/vue'
+import LikeButton from '../match/LikeButton.vue'
 import HeroFrame from '../ui/HeroFrame.vue'
 import StatIcon from '../ui/StatIcon.vue'
 import KdaScore from './KdaScore.vue'
@@ -31,7 +32,7 @@ const stats = computed(() => [
 </script>
 
 <template>
-  <div ref="card" class="h-full">
+  <div ref="card" class="relative h-full">
     <component
       :is="root.tag"
       v-bind="root.attrs"
@@ -56,6 +57,7 @@ const stats = computed(() => [
       </div>
       <span v-if="action" class="match-card-cta">{{ action.text }}<ChevronRight :size="16" aria-hidden="true" /></span>
     </component>
+    <LikeButton :match-id="match.matchId" class="absolute top-1 right-1" />
   </div>
 </template>
 

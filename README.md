@@ -21,6 +21,7 @@ Open `http://localhost:5173`. The dev server proxies `/api` requests to `http://
 - **Match dashboard:** `/matches/details/{matchId}` with the winner highlighted first, score, duration, game mode, both teams, hero portraits, final item builds, and a ranked section for items repeated across the match. MVP ranking is a frontend estimate based on kills, assists, deaths, and hero damage.
 - **Heroes:** `/heroes` with name and primary attribute filters.
 - **Pro players & accounts:** lookup by `/player/{playerId}` with `/matches/{playerId}/recent` and `/matches/{playerId}/winLose`. The backend has no pro-player directory route.
+- **Saved matches:** a signed-in player can save any match with its heart button. Their own profile lists them with both lineups; in matches they played, their hero is circled and the result is theirs.
 - **Tournaments:** informative empty state until a tournament endpoint is added to the backend.
 
 Hero and item image paths returned by the API are resolved against Valve's Steam CDN. The custom battlefield background is stored locally at `public/images/battlefield.png`.

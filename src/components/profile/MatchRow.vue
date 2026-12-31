@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ChevronRight } from '@lucide/vue'
+import LikeButton from '../match/LikeButton.vue'
 import HeroFrame from '../ui/HeroFrame.vue'
 import KdaScore from './KdaScore.vue'
 import ResultMark from './ResultMark.vue'
@@ -30,43 +31,58 @@ const details = computed(() => [shortDate(props.match.startTime), modeName(props
 </script>
 
 <template>
-  <component
-    :is="root.tag"
-    v-bind="root.attrs"
-    class="match-row"
-    :class="[resultOf(match.result).class, { 'match-row-farm': showFarm, 'match-row-action': action }]"
-    @click="action?.label && $emit('select')"
-  >
-    <HeroFrame :hero="match.hero" />
-    <div class="min-w-0">
-      <div class="flex min-w-0 items-center gap-1.5">
-        <ResultMark v-if="showMark" :result="match.result" />
-        <h3 class="match-row-name truncate">{{ heroName(match.hero) }}</h3>
-        <StreakBadge :streak="match.heroStreak" />
+  <div class="match-row-item">
+    <component
+      :is="root.tag"
+      v-bind="root.attrs"
+      class="match-row"
+      :class="[resultOf(match.result).class, { 'match-row-farm': showFarm, 'match-row-action': action }]"
+      @click="action?.label && $emit('select')"
+    >
+      <HeroFrame :hero="match.hero" />
+      <div class="min-w-0">
+        <div class="flex min-w-0 items-center gap-1.5">
+          <ResultMark v-if="showMark" :result="match.result" />
+          <h3 class="match-row-name truncate">{{ heroName(match.hero) }}</h3>
+          <StreakBadge :streak="match.heroStreak" />
+        </div>
+        <p class="truncate text-xs text-[#aab4b1]">{{ details }}</p>
       </div>
-      <p class="truncate text-xs text-[#aab4b1]">{{ details }}</p>
-    </div>
-    <template v-if="showFarm">
-      <p v-for="stat in farm" :key="stat.label" class="match-row-stat">
-        <template v-if="stat.value != null">
-          <span class="block text-[.95rem] font-bold text-[#f1f1eb] tabular-nums">{{ whole(stat.value) }}</span>
-          <span class="block text-[.7rem] text-[#aab4b1]">{{ stat.label }}</span>
-        </template>
-      </p>
-    </template>
-    <div class="text-right">
-      <KdaScore :match="match" class="match-row-score" />
-      <p class="text-xs text-[#aab4b1] tabular-nums">{{ formatDuration(match.durationSeconds) }}</p>
-    </div>
-    <ChevronRight v-if="action" :size="18" class="match-row-chevron" aria-hidden="true" />
-  </component>
+      <template v-if="showFarm">
+        <p v-for="stat in farm" :key="stat.label" class="match-row-stat">
+          <template v-if="stat.value != null">
+            <span class="block text-[.95rem] font-bold text-[#f1f1eb] tabular-nums">{{ whole(stat.value) }}</span>
+            <span class="block text-[.7rem] text-[#aab4b1]">{{ stat.label }}</span>
+          </template>
+        </p>
+      </template>
+      <div class="text-right">
+        <KdaScore :match="match" class="match-row-score" />
+        <p class="text-xs text-[#aab4b1] tabular-nums">{{ formatDuration(match.durationSeconds) }}</p>
+      </div>
+      <ChevronRight v-if="action" :size="18" class="match-row-chevron" aria-hidden="true" />
+    </component>
+    <LikeButton :match-id="match.matchId" class="match-row-like" />
+  </div>
 </template>
 
 <style scoped>
+/* The heart gets its own column, because a button cannot be inside a link. */
+.match-row-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.match-row-like {
+  margin-right: .25rem;
+}
+
 .match-row {
   --frame-accent: var(--result);
   position: relative;
   display: grid;
+  border-radius: inherit;
   grid-template-columns: var(--row-art, 4.75rem) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--row-gap, .75rem);

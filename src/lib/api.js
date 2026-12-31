@@ -40,6 +40,8 @@ async function get(path, signal, notFoundMessage = 'No data was found for that I
 
 export const api = {
   match: (id, signal) => get(`/matches/details/${id}`, signal),
+  /** Lineups and scores of 1 to 5 matches. Leaves out those without details, such as live ones. */
+  matchOverviews: (ids, signal) => get(withQuery('/matches/overviews', { ids: ids.join(',') }), signal),
   /** Accepted without a body; follow the job with `matchParseStatus`. */
   requestMatchParse: (id, signal) => request(`/matches/${id}/request`, {
     method: 'POST',
@@ -58,6 +60,11 @@ export const api = {
     messages: { 400: 'This can’t be learned yet. Please pick something else.' },
   })).json(),
   removeLearning: (accountId, learningId) => request(`/player/${accountId}/learnings/${learningId}`, { method: 'DELETE' }),
+  /** `[{ matchId, createdAt }]`, newest first. */
+  likedMatches: (accountId, signal) => get(`/player/${accountId}/liked-matches`, signal),
+  /** Saving a match twice is fine. */
+  likeMatch: (accountId, matchId) => request(`/player/${accountId}/liked-matches`, { method: 'POST', body: { matchId } }),
+  unlikeMatch: (accountId, matchId) => request(`/player/${accountId}/liked-matches/${matchId}`, { method: 'DELETE' }),
   /** Pass either `position` (1 to 5) or `heroId`. */
   learnProMatches: ({ position, heroId }, signal) => get(withQuery('/learn/pro-matches', { position, heroId }), signal),
   /** The player's own matches with a hero: `{ patch, olderPatch, matches }`. */
