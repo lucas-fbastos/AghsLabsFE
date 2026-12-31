@@ -63,6 +63,8 @@ const stats = computed(() => [
 .match-card {
   --rise: 1.5rem;
   --stat-accent: var(--accent-bright);
+  /* The card's bottom corners inside its 2px border, for layers that reach them. */
+  --inner-corners: 0 0 calc(1.1rem - 2px) calc(.3rem - 2px);
   display: block;
   height: 100%;
   min-height: 9.5rem;
@@ -123,6 +125,7 @@ const stats = computed(() => [
   width: 66%;
   height: auto;
   overflow: hidden;
+  border-radius: var(--inner-corners);
 }
 
 .match-card-frame :deep(.hero-frame-back) {
@@ -176,6 +179,7 @@ const stats = computed(() => [
   gap: 1.1rem;
   margin: auto -.9rem -.85rem;
   padding: 1.6rem .9rem .8rem;
+  border-radius: var(--inner-corners);
   background: linear-gradient(transparent, rgba(12, 10, 18, .92) 45%);
 }
 
