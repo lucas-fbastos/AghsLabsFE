@@ -6,7 +6,9 @@ import PlayersView from './views/PlayersView.vue'
 import PlayerProfileView from './views/PlayerProfileView.vue'
 import PlayerComparisonView from './views/PlayerComparisonView.vue'
 import LearnView from './views/LearnView.vue'
+import SettingsView from './views/SettingsView.vue'
 import TournamentsView from './views/TournamentsView.vue'
+import ProfileViewSettings from './components/settings/ProfileViewSettings.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -23,6 +25,13 @@ const router = createRouter({
     { path: '/players', component: PlayersView, meta: { title: 'Compare players' } },
     { path: '/learn', component: LearnView, meta: { title: 'Learn' } },
     { path: '/tournaments', component: TournamentsView, meta: { title: 'Tournaments' } },
+    {
+      path: '/settings',
+      component: SettingsView,
+      redirect: '/settings/profile-view',
+      meta: { title: 'Settings' },
+      children: [{ path: 'profile-view', component: ProfileViewSettings }],
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior(to, from) {

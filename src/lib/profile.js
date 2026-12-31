@@ -30,6 +30,9 @@ export function rankName(tier) {
   return tier % 10 ? `${medal} ${tier % 10}` : medal
 }
 
+/** Without any wins or losses there is no rate, and no lifetime record worth showing. */
+export const lifetimeOf = overview => overview?.lifetime?.winRate == null ? null : overview.lifetime
+
 export function deltaOf(change) {
   if (change == null) return null
   const points = (Math.abs(change) * 100).toFixed(1)

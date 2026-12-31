@@ -22,6 +22,7 @@ Open `http://localhost:5173`. The dev server proxies `/api` requests to `http://
 - **Heroes:** `/heroes` with name and primary attribute filters.
 - **Pro players & accounts:** lookup by `/player/{playerId}` with `/matches/{playerId}/recent` and `/matches/{playerId}/winLose`. The backend has no pro-player directory route.
 - **Saved matches:** a signed-in player can save any match with its heart button. Their own profile lists them with both lineups; in matches they played, their hero is circled and the result is theirs.
+- **Settings:** `/settings`, opened with the cog on the signed-in player's own profile. *Profile view* picks one of three designs for every profile page, with live previews. The choice is kept in local storage only (`src/composables/useProfileDesign.js`). To add a setting, add a child route in `src/router.js` and an entry to `SECTIONS` in `src/views/SettingsView.vue`.
 - **Tournaments:** informative empty state until a tournament endpoint is added to the backend.
 
 Hero and item image paths returned by the API are resolved against Valve's Steam CDN. The custom battlefield background is stored locally at `public/images/battlefield.png`.
