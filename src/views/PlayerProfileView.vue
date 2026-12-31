@@ -5,6 +5,7 @@ import { RefreshCw, UserRound } from '@lucide/vue'
 import LearningCard from '../components/profile/LearningCard.vue'
 import ProfileMessage from '../components/profile/ProfileMessage.vue'
 import ProfileSkeleton from '../components/profile/ProfileSkeleton.vue'
+import SavedMatches from '../components/profile/SavedMatches.vue'
 import ProfileCard from '../components/profile/variants/ProfileCard.vue'
 import ProfileFeed from '../components/profile/variants/ProfileFeed.vue'
 import ProfileMomentum from '../components/profile/variants/ProfileMomentum.vue'
@@ -85,6 +86,7 @@ onBeforeUnmount(() => {
       </ProfileMessage>
       <component :is="variant.component" v-else-if="overview" :overview="overview" :lifetime="lifetime">
         <LearningCard v-if="learnings.length" :paths="learnings" :own="isOwnProfile" />
+        <SavedMatches v-if="isOwnProfile" />
       </component>
       <ProfileSkeleton v-else :variant="variant.key" />
     </div>

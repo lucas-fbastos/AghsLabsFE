@@ -3,6 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useInView } from 'motion-v'
 import { ChevronRight, Clock, Coins, TrendingUp, Wheat } from '@lucide/vue'
+import LikeButton from '../match/LikeButton.vue'
 import HeroFrame from '../ui/HeroFrame.vue'
 import StatIcon from '../ui/StatIcon.vue'
 import KdaScore from './KdaScore.vue'
@@ -31,7 +32,7 @@ const stats = computed(() => [
 </script>
 
 <template>
-  <div ref="card" class="h-full">
+  <div ref="card" class="relative h-full">
     <component
       :is="root.tag"
       v-bind="root.attrs"
@@ -56,6 +57,7 @@ const stats = computed(() => [
       </div>
       <span v-if="action" class="match-card-cta">{{ action.text }}<ChevronRight :size="16" aria-hidden="true" /></span>
     </component>
+    <LikeButton :match-id="match.matchId" class="absolute top-1 right-1" />
   </div>
 </template>
 
@@ -63,6 +65,8 @@ const stats = computed(() => [
 .match-card {
   --rise: 1.5rem;
   --stat-accent: var(--accent-bright);
+  /* The card's bottom corners inside its 2px border, for layers that reach them. */
+  --inner-corners: 0 0 calc(1.1rem - 2px) calc(.3rem - 2px);
   display: block;
   height: 100%;
   min-height: 9.5rem;
@@ -123,6 +127,7 @@ const stats = computed(() => [
   width: 66%;
   height: auto;
   overflow: hidden;
+  border-radius: var(--inner-corners);
 }
 
 .match-card-frame :deep(.hero-frame-back) {
@@ -176,6 +181,7 @@ const stats = computed(() => [
   gap: 1.1rem;
   margin: auto -.9rem -.85rem;
   padding: 1.6rem .9rem .8rem;
+  border-radius: var(--inner-corners);
   background: linear-gradient(transparent, rgba(12, 10, 18, .92) 45%);
 }
 

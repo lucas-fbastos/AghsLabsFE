@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import HeroFrame from '../../ui/HeroFrame.vue'
+import LikeButton from '../LikeButton.vue'
 import MatchFacts from '../MatchFacts.vue'
 import TeamScore from '../TeamScore.vue'
 import WinnerTitle from '../WinnerTitle.vue'
@@ -28,6 +29,7 @@ const others = computed(() => props.teams[0].players.filter(player => player.her
       </div>
       <MatchFacts :match="match" class="justify-center" />
     </div>
+    <LikeButton :match-id="match.matchId" class="absolute top-2 right-2" />
   </section>
 </template>
 

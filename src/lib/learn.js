@@ -1,3 +1,6 @@
+import { displayName } from './dota.js'
+import { heroName, kdaText } from './profile.js'
+
 const hero = (localizedName, slug) => ({ localizedName, image: `/apps/dota2/images/dota_react/heroes/${slug}.png` })
 
 /** In position order, 1 to 5. The first hero is the face of the role. `code` is its name in the API. */
@@ -69,6 +72,34 @@ export function describePath(path) {
 
 /** Teammates can win the same match, so its ID alone is not unique. */
 export const winKey = win => `${win.match.matchId}-${win.player.accountId}`
+
+/**
+ * What picking a win does. Without a `label` it only opens the match: a player cannot be compared with
+ * themselves, nor a match whose hero or player slot is unknown.
+ */
+export function winAction({ player, match }, accountId) {
+  if (String(player.accountId) === accountId || match.playerSlot == null || match.hero?.id == null) return { text: 'Open match' }
+  return {
+    text: 'Compare with mine',
+    label: `Compare ${displayName(player)}’s ${heroName(match.hero)} win, ${kdaText(match)}, with my match`,
+  }
+}
+
+/** Wins by `hero` or `player`, as `{ key, label, hero, player, wins }` in the order they first appear. */
+export function groupWins(wins, by) {
+  const groups = new Map()
+  for (const win of wins) {
+    const { player, match } = win
+    const key = String(by === 'hero' ? match.hero?.id : player.accountId)
+    if (!groups.has(key)) {
+      groups.set(key, by === 'hero'
+        ? { key, label: heroName(match.hero), hero: match.hero, wins: [] }
+        : { key, label: displayName(player), player, wins: [] })
+    }
+    groups.get(key).wins.push(win)
+  }
+  return [...groups.values()]
+}
 
 /**
  * `points` are in ROLES order. Playstyle weighs the most, so the other answers refine it

@@ -40,6 +40,8 @@ async function get(path, signal, notFoundMessage = 'No data was found for that I
 
 export const api = {
   match: (id, signal) => get(`/matches/details/${id}`, signal),
+  /** Lineups and scores of 1 to 5 matches. Leaves out those without details, such as live ones. */
+  matchOverviews: (ids, signal) => get(withQuery('/matches/overviews', { ids: ids.join(',') }), signal),
   /** Accepted without a body; follow the job with `matchParseStatus`. */
   requestMatchParse: (id, signal) => request(`/matches/${id}/request`, {
     method: 'POST',
@@ -58,8 +60,22 @@ export const api = {
     messages: { 400: 'This can’t be learned yet. Please pick something else.' },
   })).json(),
   removeLearning: (accountId, learningId) => request(`/player/${accountId}/learnings/${learningId}`, { method: 'DELETE' }),
+  /** `[{ matchId, createdAt }]`, newest first. */
+  likedMatches: (accountId, signal) => get(`/player/${accountId}/liked-matches`, signal),
+  /** Saving a match twice is fine. */
+  likeMatch: (accountId, matchId) => request(`/player/${accountId}/liked-matches`, { method: 'POST', body: { matchId } }),
+  unlikeMatch: (accountId, matchId) => request(`/player/${accountId}/liked-matches/${matchId}`, { method: 'DELETE' }),
   /** Pass either `position` (1 to 5) or `heroId`. */
   learnProMatches: ({ position, heroId }, signal) => get(withQuery('/learn/pro-matches', { position, heroId }), signal),
+  /**
+   * Stored pro wins as `{ matches, next }`. Pass `position`, `heroId` or both, and optionally `proPlayerId`.
+   */
+  searchProWins: (filters, signal) => get(withQuery('/learn/pro-matches/search', filters), signal),
+  /** The page after `cursor`, the `next` of the page before. Without one, it follows the first page. */
+  moreProWins: async (filters, signal) => (await request(withQuery('/learn/pro-matches/more', filters), {
+    signal,
+    messages: { 429: 'We’ve reached our match data limit. Please try again later.' },
+  })).json(),
   /** The player's own matches with a hero: `{ patch, olderPatch, matches }`. */
   learnPlayerMatches: (accountId, heroId, signal) => get(withQuery(`/learn/players/${accountId}/matches`, { heroId }), signal),
   player: (id, signal) => get(`/player/${id}`, signal, 'We could not find this profile 😢'),

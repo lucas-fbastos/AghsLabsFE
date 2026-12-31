@@ -38,6 +38,12 @@ function jump(index) {
 </template>
 
 <style scoped>
+.momentum-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+}
+
 .momentum-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

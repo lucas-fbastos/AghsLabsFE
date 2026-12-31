@@ -11,9 +11,7 @@ import WinsSpotlight from './wins/WinsSpotlight.vue'
 import { useSession } from '../../composables/useSession.js'
 import { useVariant } from '../../composables/useVariant.js'
 import { api } from '../../lib/api.js'
-import { displayName } from '../../lib/dota.js'
-import { roleByKey } from '../../lib/learn.js'
-import { heroName, kdaText } from '../../lib/profile.js'
+import { roleByKey, winAction } from '../../lib/learn.js'
 
 const props = defineProps({
   path: { type: Object, required: true },
@@ -54,14 +52,7 @@ onBeforeUnmount(() => controller?.abort())
 const { user } = useSession()
 const picked = ref(null)
 
-/** A player cannot be compared with themselves, nor a match whose hero or player slot is unknown. */
-function actionFor({ player, match }) {
-  if (String(player.accountId) === user.value.accountId || match.playerSlot == null || match.hero?.id == null) return { text: 'Open match' }
-  return {
-    text: 'Compare with mine',
-    label: `Compare ${displayName(player)}’s ${heroName(match.hero)} win, ${kdaText(match)}, with my match`,
-  }
-}
+const actionFor = win => winAction(win, user.value.accountId)
 </script>
 
 <template>

@@ -36,6 +36,12 @@ function jump(index) {
 </template>
 
 <style scoped>
+.feed-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+}
+
 .feed-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
