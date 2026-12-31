@@ -82,7 +82,9 @@ onBeforeUnmount(() => {
         <button type="button" class="primary-button min-h-12" @click="load(route.params.id)">Try again</button>
       </ProfileMessage>
       <component :is="design.component" v-else-if="overview" :overview="overview" :lifetime="lifetime">
-        <LearningCard v-if="learnings.length" :paths="learnings" :own="isOwnProfile" />
+        <template v-if="learnings.length" #learning>
+          <LearningCard :paths="learnings" :own="isOwnProfile" />
+        </template>
         <SavedMatches v-if="isOwnProfile" />
       </component>
       <ProfileSkeleton v-else :variant="design.key" />

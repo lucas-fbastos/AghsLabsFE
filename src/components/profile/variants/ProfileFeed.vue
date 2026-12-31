@@ -24,7 +24,7 @@ function jump(index) {
     <ProfileHeader :player="overview.player" :lifetime="lifetime" />
     <MomentumRun v-if="overview.matches.length" class="mt-2.5" :matches="overview.matches" :form="overview.recentForm" :streak="overview.currentStreak" :selected="selected" @select="jump" />
     <div class="feed-body">
-      <div v-if="$slots.default" class="feed-top"><slot /></div>
+      <div v-if="$slots.learning || $slots.default" class="feed-top"><slot name="learning" /><slot /></div>
       <MatchList ref="list" :matches="overview.matches" layout="cards" class="feed-main min-w-0" />
       <div class="feed-side">
         <HeroStats :best="overview.bestHeroes" :favorites="overview.favoriteHeroes" :min-games="overview.bestHeroesMinGames" layout="rings" class="feed-heroes" />

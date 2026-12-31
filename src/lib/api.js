@@ -65,8 +65,6 @@ export const api = {
   /** Saving a match twice is fine. */
   likeMatch: (accountId, matchId) => request(`/player/${accountId}/liked-matches`, { method: 'POST', body: { matchId } }),
   unlikeMatch: (accountId, matchId) => request(`/player/${accountId}/liked-matches/${matchId}`, { method: 'DELETE' }),
-  /** Pass either `position` (1 to 5) or `heroId`. */
-  learnProMatches: ({ position, heroId }, signal) => get(withQuery('/learn/pro-matches', { position, heroId }), signal),
   /**
    * Stored pro wins as `{ matches, next }`. Pass `position`, `heroId` or both, and optionally `proPlayerId`.
    */

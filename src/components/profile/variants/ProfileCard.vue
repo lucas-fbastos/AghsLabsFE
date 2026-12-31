@@ -13,7 +13,10 @@ defineProps({
 
 <template>
   <div class="card-page">
-    <PlayerCard class="card-page-card" :player="overview.player" :lifetime="lifetime" :hero="overview.favoriteHeroes[0]?.hero" :streak="overview.currentStreak" :form="overview.recentForm" />
+    <div class="card-page-side" :class="{ 'card-page-side-tall': $slots.learning }">
+      <PlayerCard :player="overview.player" :lifetime="lifetime" :hero="overview.favoriteHeroes[0]?.hero" :streak="overview.currentStreak" :form="overview.recentForm" />
+      <slot name="learning" />
+    </div>
     <div class="card-page-body">
       <slot />
       <MatchList :matches="overview.matches" layout="panel" />
@@ -31,6 +34,17 @@ defineProps({
   gap: 1.5rem;
 }
 
+.card-page-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+/* On one column, what follows is the next section, not the rest of the card. */
+.card-page:has(> .card-page-side-tall) {
+  row-gap: 2.25rem;
+}
+
 .card-page-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -44,9 +58,16 @@ defineProps({
     gap: 2.5rem;
   }
 
-  .card-page .card-page-card {
+  .card-page-side {
     position: sticky;
     top: 1.5rem;
+  }
+}
+
+/* With Learning below the card, a short window could not show the end of a pinned column. */
+@media (min-width: 1024px) and (max-height: 999px) {
+  .card-page-side-tall {
+    position: static;
   }
 }
 
