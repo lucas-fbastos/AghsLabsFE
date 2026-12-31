@@ -3,8 +3,8 @@ import { api } from '../lib/api.js'
 import { roleByKey, winKey } from '../lib/learn.js'
 
 /**
- * Pro wins of a learn path, a page at a time. Nothing loads until a hero or player is chosen, or `more` is
- * called; without either, `more` continues after the wins the page already shows.
+ * Pro wins of a learn path, newest first and a page at a time. The first page loads right away, and again
+ * when a hero or player is chosen.
  */
 export function useProWinSearch(path) {
   const hero = shallowRef(null)
@@ -12,13 +12,15 @@ export function useProWinSearch(path) {
   const wins = shallowRef([])
   const loading = ref(false)
   const error = ref('')
-  /** How many wins the last page added, or null before any page. */
+  /** How many wins the last page after the first added, or null before that. */
   const added = ref(null)
-  const next = ref(null)
+  /** Nothing is left to load. */
+  const ended = ref(false)
+  /** Where the next page starts, or null before the first one. */
+  let next = null
   let controller
 
   const filtered = computed(() => Boolean(hero.value || player.value))
-  const ended = computed(() => added.value !== null && !next.value)
 
   const query = () => ({
     position: path.type === 'role' ? roleByKey(path.role).position : undefined,
@@ -26,29 +28,31 @@ export function useProWinSearch(path) {
     proPlayerId: player.value?.accountId,
   })
 
+  /** Adds a page and returns how many of its wins are new. */
   function take(page) {
     const known = new Set(wins.value.map(winKey))
     const fresh = page.matches.filter(win => !known.has(winKey(win)))
     wins.value = [...wins.value, ...fresh]
-    next.value = page.next
-    added.value = fresh.length
+    next = page.next
+    ended.value = !next
+    return fresh.length
   }
 
+  /** Loads the next page, or the first one. */
   async function more() {
-    if (loading.value) return
+    if (loading.value || ended.value) return
     const { signal } = controller = new AbortController()
     loading.value = true
     error.value = ''
     try {
-      const searching = filtered.value && added.value === null
-      const page = await (searching
-        ? api.searchProWins(query(), signal)
-        : api.moreProWins({ ...query(), cursor: next.value }, signal))
+      const first = next === null
+      const page = await (first ? api.searchProWins(query(), signal) : api.moreProWins({ ...query(), cursor: next }, signal))
       if (signal.aborted) return
-      take(page)
+      const count = take(page)
+      if (!first) added.value = count
       // Nothing stored for this player yet, so look on OpenDota right away.
-      if (searching && !page.matches.length && page.next) {
-        const older = await api.moreProWins({ ...query(), cursor: page.next }, signal)
+      else if (!count && next) {
+        const older = await api.moreProWins({ ...query(), cursor: next }, signal)
         if (signal.aborted) return
         take(older)
       }
@@ -59,23 +63,21 @@ export function useProWinSearch(path) {
     loading.value = false
   }
 
-  function restart() {
-    controller?.abort()
-    wins.value = []
-    next.value = null
-    added.value = null
-    error.value = ''
-    loading.value = false
-    if (filtered.value) more()
-  }
-
   /** Changes only the filters that are passed; null removes one. */
   function filter(changes) {
     if ('hero' in changes) hero.value = changes.hero
     if ('player' in changes) player.value = changes.player
-    restart()
+    controller?.abort()
+    wins.value = []
+    next = null
+    added.value = null
+    ended.value = false
+    error.value = ''
+    loading.value = false
+    more()
   }
 
+  more()
   onBeforeUnmount(() => controller?.abort())
 
   return { hero, player, wins, loading, error, added, ended, filtered, filter, more }
