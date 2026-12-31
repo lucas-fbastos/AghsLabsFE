@@ -52,6 +52,8 @@ export const api = {
   liveMatches: (limit = 10, signal) => get(`/matches/live?limit=${limit}`, signal),
   featuredProPlayers: (signal) => get('/players/featured', signal, 'No featured pro players are available.'),
   heroes: (signal) => get('/heroes', signal, 'No heroes are available yet. Please try again later.'),
+  /** What pros buy: `{ startGame, earlyGame, midGame, lateGame }`, each `[{ count, item }]`, most common first. */
+  heroPopularItems: (heroId, signal) => get(`/heroes/${heroId}/popular-items`, signal, 'No items were found for this hero.'),
   learnings: (accountId, signal) => get(`/player/${accountId}/learnings`, signal),
   /** `learning` is `{ type: 'HERO', heroId }` or `{ type: 'ROLE', role }`. Adding it twice is fine. */
   addLearning: async (accountId, learning) => (await request(`/player/${accountId}/learnings`, {

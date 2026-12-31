@@ -1,11 +1,13 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useMediaQuery } from '@vueuse/core'
 import { ArrowLeft, HelpCircle, RefreshCw, WifiOff } from '@lucide/vue'
 import ModeSwitch from '../components/ModeSwitch.vue'
 import PlayerSearchCombobox from '../components/PlayerSearchCombobox.vue'
 import SectionHeader from '../components/SectionHeader.vue'
 import HeroPicker from '../components/learn/HeroPicker.vue'
+import HeroStage from '../components/learn/HeroStage.vue'
 import PathSummary from '../components/learn/PathSummary.vue'
 import PathTabs from '../components/learn/PathTabs.vue'
 import QuizResult from '../components/learn/QuizResult.vue'
@@ -16,7 +18,7 @@ import { useLearnPath } from '../composables/useLearnPath.js'
 import { useSession } from '../composables/useSession.js'
 import { api } from '../lib/api.js'
 import { focusHeading } from '../lib/focus.js'
-import { recommendRole } from '../lib/learn.js'
+import { describePath, recommendRole } from '../lib/learn.js'
 
 const { user, isSignedIn, signIn } = useSession()
 const { paths, status, error, load, add, remove } = useLearnPath()
@@ -55,6 +57,11 @@ const step = computed(() => {
   if (!isSignedIn.value) return 'sign-in'
   return status.value === 'ready' ? screen.value : status.value
 })
+
+// On big screens the heroes stand behind the page instead of on the banner.
+const bigScreen = useMediaQuery('(min-width: 1280px)')
+const staged = computed(() => bigScreen.value && step.value === 'summary' && Boolean(path.value))
+
 // Opening the page must not move focus, so its first loading step is not announced.
 let announce = false
 watch(step, async (now, before) => {
@@ -131,8 +138,9 @@ const stop = () => change(async () => {
 
 <template>
   <!-- Clipped, because quiz cards slide past the edge of the screen. -->
-  <main ref="main" class="subtle-grid min-h-screen overflow-x-clip pt-26 pb-16 sm:pt-31.25 sm:pb-20">
-    <div class="site-container max-w-5xl">
+  <main ref="main" class="subtle-grid min-h-screen overflow-x-clip pt-26 pb-16 sm:pt-31.25 sm:pb-20" :class="staged && 'learn-stage'">
+    <HeroStage v-if="staged" :key="path.learningId" :heroes="describePath(path).lineup" />
+    <div class="learn-content site-container max-w-5xl">
       <template v-if="step === 'sign-in'">
         <SectionHeader kicker="Your learn path" title="Find your account" description="Search for your Dota 2 account to start learning and keep your choice." />
         <section class="v-panel max-w-2xl p-4 sm:p-7" aria-label="Sign in">
@@ -173,8 +181,8 @@ const stop = () => change(async () => {
       <QuizResult v-else-if="step === 'result'" :result="result" :busy="busy" @accept="learn({ type: 'role', role: result.best.key })" @other="pickAnotherRole" @retake="go('quiz')" />
 
       <template v-else-if="path">
-        <PathTabs :paths="paths" :selected="path.learningId" @select="show" @add="go('choose')" />
-        <PathSummary :path="path" :busy="busy" @stop="stop" />
+        <PathTabs :paths="paths" :selected="path.learningId" :lineups="bigScreen" @select="show" @add="go('choose')" />
+        <PathSummary :path="path" :busy="busy" :stage="staged" @stop="stop" />
       </template>
 
       <p v-if="saveError" class="save-error" role="alert">{{ saveError }}</p>
@@ -183,6 +191,20 @@ const stop = () => change(async () => {
 </template>
 
 <style scoped>
+.learn-stage {
+  position: relative;
+}
+
+/* In front of the stage, which comes first. */
+.learn-stage .learn-content {
+  position: relative;
+}
+
+/* More tabs wrap instead of covering the heroes. */
+.learn-stage .path-tabs {
+  max-width: 30rem;
+}
+
 /* Above the bar with the confirm button, which also stays in view. */
 .save-error {
   position: fixed;
